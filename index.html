@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#18183a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KotobaMichi" />
+  <title>KotobaMichi v3 (言葉道) — Japanese Reader, Dojo & Live Voice Tutor</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #efece4;
+      --border: #e2ddd2;
+      --text: #181b28;
+      --muted: #62687e;
+      --accent: #e12d48;
+      --accent-soft: #fde8ec;
+      --indigo: #232458;
+      --indigo-soft: #e8eaff;
+      --gold: #c96a00;
+      --gold-soft: #fef3d8;
+      --green: #0f9d58;
+      --green-soft: #e5f7ed;
+      --blue: #2563eb;
+      --blue-soft: #e8f0fe;
+      --shadow: 0 6px 22px rgba(24, 24, 58, 0.06);
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d0f1a;
+      --surface: #16192a;
+      --surface-2: #1f2338;
+      --border: #2c314d;
+      --text: #f3f4f8;
+      --muted: #98a0be;
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.16);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+      background: var(--bg); color: var(--text);
+      overscroll-behavior-y: none;
+    }
+
+    .app-shell {
+      max-width: 540px; margin: 0 auto; min-height: 100dvh;
+      display: flex; flex-direction: column; position: relative; background: var(--bg);
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: color-mix(in srgb, var(--surface) 93%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-logo {
+      width: 35px; height: 35px; border-radius: 11px;
+      background: #18183a; display: grid; place-items: center;
+      color: #fff; font-weight: 800; font-size: 16px;
+      border: 1.5px solid rgba(225, 45, 72, 0.55);
+      box-shadow: 0 3px 10px rgba(225, 45, 72, 0.25);
+    }
+    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.1; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+    .pill-stat {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 800;
+      background: var(--gold-soft); color: var(--gold);
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); display: grid; place-items: center;
+      cursor: pointer; font-size: 16px; flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .install-banner {
+      margin: 10px 14px 0; padding: 10px 12px; border-radius: 14px;
+      background: linear-gradient(135deg, #18183a, #312e81); color: #fff;
+      display: none; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px;
+    }
+    .install-banner.show { display: flex; }
+    .install-banner button {
+      border: none; border-radius: 10px; padding: 7px 12px; font-weight: 700;
+      font-size: 12px; cursor: pointer; background: #e12d48; color: #fff; white-space: nowrap;
+    }
+
+    .main { flex: 1; padding: 12px 14px calc(88px + var(--safe-bottom)); }
+    .view { display: none; animation: fadeIn 0.16s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .hero-card {
+      background: linear-gradient(145deg, #18183a 0%, #2b2768 62%, #4c1d45 100%);
+      color: #fff; border: none;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .scroll-x { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .scroll-x::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .chip.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .chip.locked { opacity: 0.55; }
+    .chip.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .chip.gold { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+
+    .subtabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 4px;
+      background: var(--surface-2); border-radius: 13px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .subtabs::-webkit-scrollbar { display: none; }
+    .subtab {
+      flex: 1; min-width: max-content; border: none; background: transparent;
+      color: var(--muted); font-size: 12px; font-weight: 800; padding: 8px 11px;
+      border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .subtab.active { background: var(--surface); color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 13.5px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-size: 10.5px; font-weight: 800; background: var(--indigo-soft); color: var(--indigo);
+    }
+    .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.gold { background: var(--gold-soft); color: var(--gold); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+    .mini-pill {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); border-radius: 8px; padding: 4px 8px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mini-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Home: Daily Plan & Heatmap */
+    .plan-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 11px; border-radius: 13px; background: var(--surface-2);
+      margin-bottom: 8px; cursor: pointer; border: 1px solid transparent;
+    }
+    .plan-item.done { border-color: var(--green); background: var(--green-soft); }
+    .plan-check {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border);
+      display: grid; place-items: center; font-size: 13px; flex-shrink: 0; background: var(--surface);
+    }
+    .plan-item.done .plan-check { background: var(--green); border-color: var(--green); color: #fff; }
+
+    .heatmap-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px;
+    }
+    .hm-cell {
+      aspect-ratio: 1; border-radius: 7px; background: var(--surface-2);
+      display: grid; place-items: center; font-size: 9.5px; font-weight: 700; color: var(--muted);
+    }
+    .hm-cell.lv1 { background: color-mix(in srgb, var(--green) 28%, var(--surface-2)); color: var(--text); }
+    .hm-cell.lv2 { background: color-mix(in srgb, var(--green) 58%, var(--surface-2)); color: #fff; }
+    .hm-cell.lv3 { background: var(--green); color: #fff; }
+    .hm-cell.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* Reader & Shadowing Studio */
+    .story-header { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); }
+    .story-title-jp { font-size: 20px; font-weight: 800; line-height: 1.35; }
+    .story-title-en { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .culture-note {
+      background: var(--gold-soft); color: var(--gold); border-radius: 12px;
+      padding: 9px 11px; font-size: 12px; line-height: 1.45; margin-bottom: 10px; font-weight: 600;
+    }
+    .audio-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px 10px; margin-bottom: 8px;
+    }
+    .play-circle {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: var(--accent); color: #fff; font-size: 16px;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .shadow-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      background: var(--indigo-soft); border: 1px solid color-mix(in srgb, var(--indigo) 30%, transparent);
+      border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px;
+    }
+    .shadow-bar.show { display: flex; }
+
+    .sentence-block {
+      padding: 11px 12px; border-radius: 13px; margin-bottom: 9px;
+      border: 1px solid transparent; background: var(--surface-2); transition: 0.2s;
+    }
+    .sentence-block.speaking { background: var(--accent-soft); border-color: var(--accent); }
+    .sentence-jp { line-height: 2.2; letter-spacing: 0.02em; transition: filter 0.2s; }
+    .blind-script .sentence-jp { filter: blur(6px); user-select: none; }
+    .blind-script .sentence-block.peek .sentence-jp { filter: none; }
+    .font-sm .sentence-jp { font-size: 16px; }
+    .font-md .sentence-jp { font-size: 19px; }
+    .font-lg .sentence-jp { font-size: 23px; }
+    .sentence-en {
+      margin-top: 6px; font-size: 13px; color: var(--muted);
+      line-height: 1.45; border-top: 1px solid var(--border); padding-top: 6px;
+    }
+    .hide-en .sentence-en { display: none; }
+
+    .tok { display: inline-block; padding: 0 2px; border-radius: 6px; cursor: pointer; }
+    .tok.vocab { border-bottom: 1.5px dotted var(--indigo); }
+    .tok.mastered { border-bottom: 1.5px solid var(--green); }
+    .tok.gram { border-bottom: 2px dashed var(--gold); background: color-mix(in srgb, var(--gold-soft) 55%, transparent); }
+    .tok:active { background: var(--indigo-soft); }
+    ruby rt { font-size: 0.54em; color: var(--muted); font-weight: 600; }
+    .furi-tap rt { opacity: 0; }
+    .furi-smart .tok.mastered rt { opacity: 0; }
+
+    .sentence-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+
+    /* Voice Conversation Studio */
+    .voice-stage {
+      background: linear-gradient(160deg, #141634 0%, #232058 55%, #3d1842 100%);
+      color: #fff; border-radius: 22px; padding: 16px 14px; text-align: center;
+      margin-bottom: 11px; box-shadow: 0 12px 28px rgba(24, 24, 58, 0.25);
+    }
+    .voice-mode-tabs {
+      display: inline-flex; background: rgba(255,255,255,0.1);
+      padding: 4px; border-radius: 999px; gap: 4px; margin-bottom: 12px;
+    }
+    .voice-mode-btn {
+      border: none; background: transparent; color: rgba(255,255,255,0.78);
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .voice-mode-btn.active { background: #fff; color: #18183a; }
+
+    .orb-wrap { position: relative; width: 116px; height: 116px; margin: 6px auto 10px; display: grid; place-items: center; }
+    .orb-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(251, 191, 36, 0.35); transition: transform 0.1s; }
+    .orb-ring-2 { position: absolute; inset: -10px; border-radius: 50%; border: 1.5px solid rgba(244, 63, 94, 0.3); transition: transform 0.14s; }
+    .orb-btn {
+      width: 88px; height: 88px; border-radius: 50%; border: none;
+      background: radial-gradient(circle at 30% 30%, #fb7185, #e12d48 65%, #9f1239);
+      color: #fff; font-size: 30px; cursor: pointer; z-index: 2;
+      box-shadow: 0 0 26px rgba(225, 45, 72, 0.55); display: grid; place-items: center;
+    }
+    .orb-btn.listening {
+      background: radial-gradient(circle at 30% 30%, #34d399, #059669 70%, #065f46);
+      box-shadow: 0 0 30px rgba(52, 211, 153, 0.65); animation: pulseOrb 1.4s infinite ease-in-out;
+    }
+    .orb-btn.speaking {
+      background: radial-gradient(circle at 30% 30%, #818cf8, #4f46e5 70%, #312e81);
+      box-shadow: 0 0 30px rgba(129, 140, 248, 0.7); animation: pulseOrb 1s infinite ease-in-out;
+    }
+    @keyframes pulseOrb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    .chat-feed { display: flex; flex-direction: column; gap: 9px; max-height: 310px; overflow-y: auto; padding: 2px 2px 6px; margin-bottom: 9px; }
+    .bubble { max-width: 90%; padding: 10px 12px; border-radius: 15px; font-size: 14px; line-height: 1.5; }
+    .bubble.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .bubble.user { align-self: flex-end; background: var(--indigo); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble-jp { font-size: 16px; font-weight: 700; line-height: 1.55; }
+    .bubble-furi { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .bubble-en { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .talk-hide-furi .bubble-furi { display: none; }
+    .talk-hide-en .bubble-en { filter: blur(5px); cursor: pointer; }
+    .talk-hide-en .bubble.revealed .bubble-en { filter: none; }
+    .correction-box {
+      margin-top: 7px; padding: 7px 9px; border-radius: 10px;
+      background: var(--blue-soft); color: var(--text); border-left: 3px solid var(--blue);
+      font-size: 12px; line-height: 1.45;
+    }
+    .bubble-tip {
+      margin-top: 6px; padding: 5px 8px; border-radius: 8px;
+      background: var(--gold-soft); color: var(--gold); font-size: 11.5px; font-weight: 600;
+    }
+
+    .quick-replies { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
+    .quick-chip {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
+      border-radius: 12px; padding: 7px 10px; text-align: left; cursor: pointer;
+    }
+    .quick-chip strong { display: block; font-size: 12.5px; color: var(--text); }
+    .quick-chip span { font-size: 10.5px; color: var(--muted); }
+
+    /* Practice: SRS, Quizzes, Kana, Grammar */
+    .srs-card {
+      text-align: center; padding: 18px 12px; border-radius: 16px;
+      background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .srs-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .srs-rate {
+      border: none; border-radius: 11px; padding: 10px 4px; font-weight: 800; font-size: 12px;
+      cursor: pointer; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .srs-rate span { font-size: 10px; opacity: 0.9; font-weight: 600; }
+
+    .quiz-option {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 13px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 14px; font-weight: 700; margin-bottom: 8px; cursor: pointer;
+    }
+    .quiz-option.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .quiz-option.wrong { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .chunk-tray {
+      min-height: 52px; padding: 10px; border-radius: 13px; background: var(--surface-2);
+      border: 1.5px dashed var(--border); display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px;
+    }
+    .chunk-btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .chunk-btn.used { opacity: 0.35; pointer-events: none; }
+
+    .kana-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+    .kana-cell {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 4px; text-align: center; cursor: pointer;
+    }
+    .kana-cell:active { background: var(--accent-soft); border-color: var(--accent); }
+    .kana-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
+    .kana-char { font-size: 21px; font-weight: 800; line-height: 1.1; }
+    .kana-rom { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+    .prog-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.35s ease; }
+    .prog-fill.green { background: var(--green); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .stat-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 12px; }
+    .stat-val { font-size: 23px; font-weight: 800; line-height: 1.1; }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+    .bar-chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 110px; padding-top: 12px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+    .bar-fill { width: 100%; max-width: 28px; border-radius: 8px 8px 4px 4px; background: var(--indigo); min-height: 5px; }
+    .bar-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
+    .word-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    .word-row:last-child { border-bottom: none; }
+
+    /* Clean 5-Tab Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 540px; z-index: 40;
+      background: color-mix(in srgb, var(--surface) 96%, transparent);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10.5px; font-weight: 800; padding: 5px 2px; cursor: pointer;
+      border-radius: 10px; position: relative;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1.1; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-badge {
+      position: absolute; top: 2px; right: 16%;
+      background: var(--accent); color: #fff; font-size: 9px; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px; display: none;
+    }
+    .nav-badge.show { display: inline-block; }
+
+    /* Bottom Sheet / Modal */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(10, 12, 24, 0.58);
+      z-index: 60; display: none; align-items: flex-end; justify-content: center;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 540px; max-height: 88dvh; overflow-y: auto;
+      background: var(--surface); border-radius: 22px 22px 0 0;
+      padding: 16px 16px calc(22px + var(--safe-bottom)); animation: slideUp 0.18s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(36px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sheet-handle { width: 42px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 12px; }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 14px; font-family: inherit;
+    }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .toggle-row:last-child { border-bottom: none; }
+
+    .toast {
+      position: fixed; top: calc(64px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      background: #18183a; color: #fff; padding: 9px 15px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; z-index: 90; display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3); max-width: 92%; text-align: center;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">言</div>
+      <div>
+        <div class="brand-title">KotobaMichi <span style="font-size:11px;color:var(--accent);">v3</span></div>
+        <div class="brand-sub" id="activeVoiceTag">Neural Japanese • Offline Ready</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="pill-stat" title="Daily study streak">🔥 <span id="topStreak">1</span>d</div>
+      <button class="icon-btn" id="btnTheme" title="Toggle Dark Mode">🌙</button>
+      <button class="icon-btn" id="btnSettings" title="Voice & App Settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- PWA Install Banner -->
+  <div class="install-banner" id="installBanner">
+    <div>
+      <strong>Install KotobaMichi v3 Mobile App</strong><br/>
+      <span style="opacity:0.85;">Full-screen offline study + fast mic access</span>
+    </div>
+    <button id="btnInstallApp">Install</button>
+  </div>
+
+  <main class="main">
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <div class="card hero-card">
+        <div class="row" style="margin-bottom:8px;">
+          <div>
+            <div style="font-size:12px;opacity:0.85;">おはようございます • Daily Path</div>
+            <div style="font-size:20px;font-weight:800;margin-top:2px;">Today's 15-Min Plan</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:22px;font-weight:800;" id="homeDueCount">0</div>
+            <div style="font-size:11px;opacity:0.8;">SRS Due Now</div>
+          </div>
+        </div>
+        <div class="prog-track" style="background:rgba(255,255,255,0.18);height:9px;">
+          <div class="prog-fill green" id="homePlanBar" style="width:0%"></div>
+        </div>
+        <div style="font-size:11.5px;opacity:0.85;margin-top:6px;" id="homePlanSub">0 of 4 daily goals completed • Stay consistent!</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <strong style="font-size:15px;">Guided Daily Checklist</strong>
+          <span class="badge accent" id="homeCurrentLvlBadge">Foundations</span>
+        </div>
+        <div id="dailyPlanList"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <strong style="font-size:14.5px;">28-Day Study Heatmap</strong>
+          <span style="font-size:11.5px;color:var(--muted);" id="homeTodayMins">1 min today</span>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:14.5px;display:block;margin-bottom:10px;">JLPT Mastery Roadmap</strong>
+        <div id="homeRoadmapBars"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. READ VIEW ==================== -->
+    <section id="view-read" class="view">
+      <div class="scroll-x" id="levelPills" style="margin-bottom:8px;"></div>
+      <div class="scroll-x" id="storyPills" style="margin-bottom:10px;"></div>
+
+      <div class="card" id="readerCard">
+        <div class="row-wrap" style="justify-content:space-between;margin-bottom:10px;">
+          <div class="row-wrap">
+            <button class="chip active" id="btnFuriMode">あ Furi: Smart</button>
+            <button class="chip active" id="btnToggleEn">EN</button>
+            <button class="chip" id="btnFontSize">Aa M</button>
+            <button class="chip gold" id="btnToggleShadow">🎧 Shadow</button>
+          </div>
+          <div class="row-wrap">
+            <button class="chip accent" id="btnAiStory">✨ AI Story</button>
+            <button class="chip" id="btnAddStory">+ Add</button>
+          </div>
+        </div>
+
+        <div class="story-header">
+          <div class="row" style="margin-bottom:4px;">
+            <span class="badge" id="storyLevelBadge">Foundations</span>
+            <span style="font-size:11.5px;color:var(--muted);" id="storyProgressText">0% mastered</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--accent);font-weight:700;" id="storySeriesLabel"></div>
+          <div class="story-title-jp" id="storyTitleJp"></div>
+          <div class="story-title-en" id="storyTitleEn"></div>
+        </div>
+
+        <div class="culture-note" id="storyCultureNote" style="display:none;"></div>
+
+        <!-- Audio Narration Bar -->
+        <div class="audio-bar">
+          <button class="play-circle" id="btnPlayStory" title="Narrate Story">▶</button>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="audioStatusTitle">Listen to Story Narration</div>
+            <div style="font-size:11px;color:var(--muted);" id="audioStatusSub">Tap words for Radicals • Tap gold underlines for Grammar</div>
+          </div>
+          <select id="speedSelect" style="width:auto;padding:6px 7px;font-size:12px;font-weight:700;">
+            <option value="0.65">0.65x</option>
+            <option value="0.8">0.8x</option>
+            <option value="0.9" selected>0.9x</option>
+            <option value="1.0">1.0x</option>
+            <option value="1.15">1.15x</option>
+          </select>
+        </div>
+
+        <!-- Shadowing Studio Controls -->
+        <div class="shadow-bar" id="shadowBar">
+          <strong style="color:var(--indigo);">🎧 Shadow Studio</strong>
+          <div class="row-wrap">
+            <button class="mini-pill active" id="btnShadowGap">⏱ Pause-to-Repeat</button>
+            <button class="mini-pill" id="btnBlindScript">🙈 Blind Script</button>
+          </div>
+        </div>
+
+        <div id="storyBody" class="font-md furi-smart"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. TALK (REAL-TIME VOICE) VIEW ==================== -->
+    <section id="view-talk" class="view">
+      <div class="voice-stage">
+        <div class="voice-mode-tabs">
+          <button class="voice-mode-btn active" data-vmode="handsfree">🎙️ Hands-Free Tutor</button>
+          <button class="voice-mode-btn" data-vmode="live">⚡ Gemini Live (Real-Time)</button>
+        </div>
+
+        <div class="orb-wrap">
+          <div class="orb-ring" id="orbRing1"></div>
+          <div class="orb-ring-2" id="orbRing2"></div>
+          <button class="orb-btn" id="btnVoiceOrb" title="Start / Stop Voice">🎙️</button>
+        </div>
+
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px;" id="voiceStatus">Tap Microphone to Speak Japanese</div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,0.78);" id="voiceHint">Real-time speech + instant grammar correction</div>
+
+        <div class="row-wrap" style="justify-content:center;margin-top:11px;">
+          <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.13);padding:5px 9px;border-radius:999px;cursor:pointer;">
+            <input type="checkbox" id="chkContinuous" checked /> Auto-Listen
+          </label>
+          <button class="mini-pill" id="btnTalkFuri" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.22);">あ Furi: ON</button>
+          <button class="mini-pill" id="btnTalkEn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.22);">EN: ON</button>
+          <button class="mini-pill" id="btnResetTalk" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.22);">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="scroll-x" id="scenarioPills" style="margin-bottom:10px;"></div>
+
+      <div class="card" style="padding:12px;">
+        <div class="row" style="margin-bottom:8px;">
+          <strong style="font-size:13px;" id="scenarioTitle">🏪 Convenience Store</strong>
+          <span class="badge green" id="talkEngineBadge">Hands-Free + Coaching</span>
+        </div>
+        <div class="chat-feed" id="chatFeed"></div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;">💡 Tap a phrase to speak or use the mic above:</div>
+        <div class="quick-replies" id="quickReplies"></div>
+        <div style="display:flex;gap:7px;">
+          <input class="input" id="talkInput" placeholder="Speak or type Japanese / Romaji..." />
+          <button class="btn btn-primary btn-sm" id="btnSendTalk">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PRACTICE (SRS, 6 QUIZZES, MOCK, GRAMMAR, KANA) ==================== -->
+    <section id="view-practice" class="view">
+      <div class="subtabs" id="practiceSubtabs">
+        <button class="subtab active" data-psub="srs">⏱ SRS Due</button>
+        <button class="subtab" data-psub="quizzes">🎯 Quizzes</button>
+        <button class="subtab" data-psub="mock">📝 Mock Exam</button>
+        <button class="subtab" data-psub="grammar">📘 Grammar</button>
+        <button class="subtab" data-psub="kana">あ Kana</button>
+      </div>
+      <div id="practiceContainer"></div>
+    </section>
+
+    <!-- ==================== 5. LIBRARY (BANK, SSW PACKS, ANALYTICS) ==================== -->
+    <section id="view-library" class="view">
+      <div class="subtabs" id="librarySubtabs">
+        <button class="subtab active" data-lsub="bank">🗂️ Word Bank</button>
+        <button class="subtab" data-lsub="ssw">🧩 SSW & Packs</button>
+        <button class="subtab" data-lsub="analytics">📊 Analytics</button>
+      </div>
+      <div id="libraryContainer"></div>
+    </section>
+  </main>
+
+  <!-- Clean 5-Tab Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home"><span class="ico">🏠</span>Home</button>
+    <button class="nav-btn" data-tab="read"><span class="ico">📖</span>Read</button>
+    <button class="nav-btn" data-tab="talk"><span class="ico">🎙️</span>Talk</button>
+    <button class="nav-btn" data-tab="practice"><span class="ico">🎯</span>Practice<span class="nav-badge" id="navDueBadge">0</span></button>
+    <button class="nav-btn" data-tab="library"><span class="ico">📚</span>Library</button>
+  </nav>
+</div>
+
+<!-- Word / Kanji Radical & Grammar Inspector Bottom Sheet -->
+<div class="backdrop" id="inspectorSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div id="inspectorContent"></div>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="backdrop" id="settingsSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="row" style="margin-bottom:10px;">
+      <strong style="font-size:17px;">🎙️ Realistic Voice & App Settings</strong>
+      <button class="mini-pill" onclick="closeModal('settingsSheet')">✕ Close</button>
+    </div>
+
+    <div class="field">
+      <label>Voice Narration Engine</label>
+      <select id="setVoiceEngine">
+        <option value="browser">Free Neural Browser Voice (Offline • Auto-Best Japanese)</option>
+        <option value="gemini">Studio AI Voice — Gemini 3.8 Flash-Lite TTS (Ultra-Realistic)</option>
+      </select>
+    </div>
+
+    <div class="field" id="browserVoiceWrap">
+      <label>Device Japanese Voice (Best Neural Voices Ranked First)</label>
+      <select id="setBrowserVoice"></select>
+    </div>
+
+    <div class="field" id="geminiVoiceWrap" style="display:none;">
+      <label>Gemini Studio Voice & Live Persona</label>
+      <select id="setStudioVoice">
+        <option value="Kore">Kore — Warm Natural Female Tutor (Recommended)</option>
+        <option value="Aoede">Aoede — Expressive Storyteller</option>
+        <option value="Leda">Leda — Clear Polite Hospitality / SSW</option>
+        <option value="Puck">Puck — Friendly Casual Conversation Partner</option>
+        <option value="Charon">Charon — Calm Deep Male Narrator</option>
+        <option value="Fenrir">Fenrir — Energetic Conversational Male</option>
+        <option value="Zephyr">Zephyr — Bright Clear Pronunciation</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Google AI Studio API Key (Unlocks Studio TTS + Gemini Live + AI Coaching)</label>
+      <input class="input" type="password" id="setApiKey" placeholder="Paste Gemini API key (stored locally on your device only)" />
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+        Free key at <strong>aistudio.google.com</strong>. Stored strictly in your device's localStorage.
+      </div>
+    </div>
+
+    <div class="row-wrap" style="margin-bottom:12px;">
+      <button class="btn btn-indigo btn-sm" id="btnTestVoice">🔊 Test Voice</button>
+      <button class="btn btn-primary btn-sm" id="btnSaveSettings">Save Settings</button>
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <strong style="font-size:13.5px;">Preview / Demo Unlock Mode</strong>
+        <div style="font-size:11.5px;color:var(--muted);">Inspect N4 & N3 before 100% previous-level mastery</div>
+      </div>
+      <input type="checkbox" id="setDemoUnlock" />
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <strong style="font-size:13.5px;">Backup, Restore & Reset</strong>
+        <div style="font-size:11.5px;color:var(--muted);">Export or import your full progress JSON</div>
+      </div>
+      <div class="row-wrap">
+        <button class="btn btn-soft btn-sm" id="btnExportData">Export</button>
+        <button class="btn btn-soft btn-sm" id="btnResetProgress">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Form Modal (Add Story / Add Word / AI Story / Pack Import) -->
+<div class="backdrop" id="formSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div id="formSheetContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Modular Data Architecture -->
+<script src="./data/vocab.js"></script>
+<script src="./data/grammar.js"></script>
+<script src="./data/stories.js"></script>
+<script src="./data/ssw-packs.js"></script>
+
+<script>
+/* =====================================================================
+   KOTOBAMICHI v3.0 — DEEP JAPANESE LEARNING PLATFORM ENGINE
+   ===================================================================== */
+const LEVELS = [
+  { id: 'Foundations', label: 'Foundations', sub: 'Kana & Survival Japanese' },
+  { id: 'N5', label: 'JLPT N5', sub: 'A New Week in Tokyo' },
+  { id: 'N4', label: 'JLPT N4', sub: 'Life & Work in Japan (Irodori)' },
+  { id: 'N3', label: 'JLPT N3', sub: 'Finding Your Voice' }
+];
+
+// Timed SRS interval stages (in minutes): 0=New, 1=10m, 2=1d, 3=3d, 4=7d, 5=21d (Mastered)
+const SRS_INTERVALS_MIN = [0, 10, 1440, 4320, 10080, 30240];
+const SRS_LABELS = ['New', '10m', '1d', '3d', '7d', 'Mastered'];
+
+const STORAGE_KEY = 'kotobamichi_v3_state';
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+function initVocabWithSrs(rawList) {
+  return clone(rawList).map(v => ({
+    ...v,
+    srsStage: v.srsStage ?? 0,
+    nextReview: v.nextReview ?? 0
+  }));
+}
+
+function defaultState() {
+  const today = todayKey();
+  return {
+    theme: 'light',
+    vocab: initVocabWithSrs(window.KM_VOCAB || []),
+    stories: clone(window.KM_STORIES || []),
+    enabledModules: [],
+    currentLevel: 'Foundations',
+    currentStoryId: 'st_f_1',
+    furiMode: 'smart', // 'all' | 'smart' | 'tap'
+    showEnglish: true,
+    fontSize: 'md',
+    shadowMode: false,
+    shadowGap: true,
+    blindScript: false,
+    speed: 0.9,
+    voiceEngine: 'browser',
+    browserVoiceURI: '',
+    studioVoice: 'Kore',
+    apiKey: '',
+    demoUnlock: false,
+    talkShowFuri: true,
+    talkShowEn: true,
+    dailyPlan: { date: today, srs: false, read: false, grammar: false, talk: false },
+    stats: {
+      heard: 0,
+      reviewsDone: 0,
+      streak: 1,
+      lastLogin: today,
+      minutesByDay: { [today]: 1 }
+    }
+  };
+}
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    const merged = { ...base, ...parsed, stats: { ...base.stats, ...(parsed.stats || {}) } };
+    // Ensure any newly added core vocab/stories are merged cleanly without losing progress
+    const existingVIds = new Set(merged.vocab.map(v => v.id));
+    (window.KM_VOCAB || []).forEach(v => {
+      if (!existingVIds.has(v.id)) merged.vocab.push({ ...clone(v), srsStage: 0, nextReview: 0 });
+    });
+    const existingSIds = new Set(merged.stories.map(s => s.id));
+    (window.KM_STORIES || []).forEach(s => {
+      if (!existingSIds.has(s.id)) merged.stories.push(clone(s));
+    });
+    if (!merged.dailyPlan || merged.dailyPlan.date !== todayKey()) {
+      merged.dailyPlan = { date: todayKey(), srs: false, read: false, grammar: false, talk: false };
+    }
+    return merged;
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function markDailyGoal(key) {
+  const t = todayKey();
+  if (!state.dailyPlan || state.dailyPlan.date !== t) {
+    state.dailyPlan = { date: t, srs: false, read: false, grammar: false, talk: false };
+  }
+  if (!state.dailyPlan[key]) {
+    state.dailyPlan[key] = true;
+    saveState();
+  }
+}
+
+function updateDailyStreak() {
+  const today = todayKey();
+  const last = state.stats.lastLogin;
+  if (last !== today) {
+    const diff = Math.round((new Date(today) - new Date(last)) / 86400000);
+    state.stats.streak = diff === 1 ? state.stats.streak + 1 : 1;
+    state.stats.lastLogin = today;
+  }
+  if (!state.stats.minutesByDay[today]) state.stats.minutesByDay[today] = 1;
+  saveState();
+}
+
+setInterval(() => {
+  if (document.visibilityState === 'visible') {
+    const t = todayKey();
+    state.stats.minutesByDay[t] = (state.stats.minutesByDay[t] || 0) + 1;
+    saveState();
+    const el = document.getElementById('homeTodayMins');
+    if (el) el.textContent = `${state.stats.minutesByDay[t]} min today`;
+  }
+}, 60000);
+
+/* ==================== SRS & STRICT LEVEL GATING ==================== */
+function isMastered(v) {
+  return (v.srsStage || 0) >= 5;
+}
+function isDue(v) {
+  if (!isLevelUnlocked(v.level)) return false;
+  if (isMastered(v)) return false;
+  return (v.nextReview || 0) <= Date.now();
+}
+function getDueVocab() {
+  const unlocked = state.vocab.filter(v => isLevelUnlocked(v.level) && !isMastered(v));
+  const due = unlocked.filter(v => (v.nextReview || 0) <= Date.now());
+  // Sort: already-started due cards first, then active level new cards
+  return due.sort((a, b) => {
+    const aStarted = (a.srsStage || 0) > 0 ? 0 : 1;
+    const bStarted = (b.srsStage || 0) > 0 ? 0 : 1;
+    if (aStarted !== bStarted) return aStarted - bStarted;
+    const aCur = a.level === state.currentLevel ? 0 : 1;
+    const bCur = b.level === state.currentLevel ? 0 : 1;
+    return aCur - bCur;
+  });
+}
+function getLevelStats(level) {
+  const list = state.vocab.filter(v => v.level === level);
+  const mastered = list.filter(isMastered).length;
+  const learning = list.filter(v => (v.srsStage || 0) > 0 && !isMastered(v)).length;
+  const pct = list.length ? Math.round((mastered / list.length) * 100) : 0;
+  return { total: list.length, mastered, learning, pct };
+}
+function isLevelUnlocked(levelId) {
+  if (state.demoUnlock) return true;
+  if (levelId === 'Foundations' || levelId === 'N5' || levelId === 'SSW') return true;
+  if (levelId === 'N4') return getLevelStats('N5').pct === 100;
+  if (levelId === 'N3') return getLevelStats('N4').pct === 100;
+  return true;
+}
+function applySrsRating(vocab, rating) {
+  // rating: 'again' | 'hard' | 'good' | 'easy'
+  let st = vocab.srsStage || 0;
+  if (rating === 'again') st = 1;
+  else if (rating === 'hard') st = Math.max(1, st);
+  else if (rating === 'good') st = Math.min(5, st + 1);
+  else if (rating === 'easy') st = Math.min(5, st + 2);
+  vocab.srsStage = st;
+  const mins = SRS_INTERVALS_MIN[st] || 10;
+  vocab.nextReview = Date.now() + mins * 60000;
+  state.stats.reviewsDone = (state.stats.reviewsDone || 0) + 1;
+  markDailyGoal('srs');
+  saveState();
+  updateBadges();
+}
+
+function updateBadges() {
+  const due = getDueVocab().length;
+  const b = document.getElementById('navDueBadge');
+  if (b) {
+    b.textContent = due > 99 ? '99+' : String(due);
+    b.classList.toggle('show', due > 0);
+  }
+  const streakEl = document.getElementById('topStreak');
+  if (streakEl) streakEl.textContent = state.stats.streak || 1;
+}
+
+/* ==================== REALISTIC VOICE ENGINE ==================== */
+let availableJaVoices = [];
+const audioBlobCache = new Map();
+let activeAudioEl = null;
+let isStoryPlaying = false;
+let storyStopFlag = false;
+let loopingSentenceIdx = -1;
+
+function scoreJapaneseVoice(v) {
+  const n = (v.name || '').toLowerCase();
+  let s = 0;
+  if ((v.lang || '').toLowerCase().startsWith('ja')) s += 50;
+  if (n.includes('nanami') || n.includes('keita')) s += 60;
+  if (n.includes('natural') || n.includes('neural') || n.includes('online')) s += 45;
+  if (n.includes('google')) s += 35;
+  if (n.includes('kyoko') || n.includes('otoya') || n.includes('siri') || n.includes('enhanced')) s += 30;
+  if (!v.localService) s += 10;
+  return s;
+}
+
+function refreshBrowserVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const voices = speechSynthesis.getVoices() || [];
+  availableJaVoices = voices
+    .filter(v => (v.lang || '').toLowerCase().startsWith('ja'))
+    .sort((a, b) => scoreJapaneseVoice(b) - scoreJapaneseVoice(a));
+
+  const sel = document.getElementById('setBrowserVoice');
+  if (sel) {
+    sel.innerHTML = availableJaVoices.length
+      ? availableJaVoices.map(v => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join('')
+      : '<option value="">Default System Japanese Voice</option>';
+    if (state.browserVoiceURI && availableJaVoices.some(v => v.voiceURI === state.browserVoiceURI)) {
+      sel.value = state.browserVoiceURI;
+    } else if (availableJaVoices[0]) {
+      state.browserVoiceURI = availableJaVoices[0].voiceURI;
+      sel.value = state.browserVoiceURI;
+    }
+  }
+  updateVoiceBadge();
+}
+
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = refreshBrowserVoices;
+  refreshBrowserVoices();
+}
+
+function updateVoiceBadge() {
+  const tag = document.getElementById('activeVoiceTag');
+  if (state.voiceEngine === 'gemini' && state.apiKey) {
+    tag.textContent = `Studio AI (${state.studioVoice}) • Live Ready`;
+  } else {
+    const v = availableJaVoices.find(x => x.voiceURI === state.browserVoiceURI) || availableJaVoices[0];
+    const shortName = v ? v.name.replace(/Microsoft |Google |Online \(Natural\) - Japanese \(Japan\)/g, '').trim() : 'Japanese Neural';
+    tag.textContent = `${shortName || 'Japanese Neural'} • Offline Ready`;
+  }
+}
+
+function pcmBase64ToWavUrl(base64, sampleRate = 24000) {
+  const bin = atob(base64);
+  const dataLen = bin.length;
+  const buf = new ArrayBuffer(44 + dataLen);
+  const view = new DataView(buf);
+  const w = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); view.setUint32(4, 36 + dataLen, true); w(8, 'WAVE'); w(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true); w(36, 'data'); view.setUint32(40, dataLen, true);
+  const bytes = new Uint8Array(buf, 44);
+  for (let i = 0; i < dataLen; i++) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+
+async function fetchGeminiStudioAudio(text) {
+  const key = `${state.studioVoice}|${text}`;
+  if (audioBlobCache.has(key)) return audioBlobCache.get(key);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { languageCode: 'ja-JP', voiceConfig: { prebuiltVoiceConfig: { voiceName: state.studioVoice || 'Kore' } } }
+      }
+    })
+  });
+  if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+  const data = await res.json();
+  const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+  if (!part) throw new Error('No audio');
+  const mime = (part.inlineData.mimeType || '').toLowerCase();
+  let audioUrl;
+  if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg')) {
+    const bin = atob(part.inlineData.data);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    audioUrl = URL.createObjectURL(new Blob([arr], { type: part.inlineData.mimeType }));
+  } else {
+    const rm = mime.match(/rate=(\d+)/);
+    audioUrl = pcmBase64ToWavUrl(part.inlineData.data, rm ? parseInt(rm[1], 10) : 24000);
+  }
+  if (audioBlobCache.size > 70) {
+    const first = audioBlobCache.keys().next().value;
+    URL.revokeObjectURL(audioBlobCache.get(first));
+    audioBlobCache.delete(first);
+  }
+  audioBlobCache.set(key, audioUrl);
+  return audioUrl;
+}
+
+function stopAllSpeech() {
+  storyStopFlag = true;
+  isStoryPlaying = false;
+  loopingSentenceIdx = -1;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+  const btn = document.getElementById('btnPlayStory');
+  if (btn) btn.textContent = '▶';
+  document.querySelectorAll('.sentence-block.speaking').forEach(el => el.classList.remove('speaking'));
+  document.querySelectorAll('.btn-loop-sent.active').forEach(el => el.classList.remove('active'));
+}
+
+async function speakJapanese(text, rate = state.speed) {
+  if (!text) return;
+  state.stats.heard = (state.stats.heard || 0) + 1;
+  saveState();
+  if (state.voiceEngine === 'gemini' && state.apiKey) {
+    try {
+      const audioUrl = await fetchGeminiStudioAudio(text);
+      return await new Promise(resolve => {
+        const audio = new Audio(audioUrl);
+        audio.playbackRate = rate;
+        activeAudioEl = audio;
+        audio.onended = () => { activeAudioEl = null; resolve(); };
+        audio.onerror = () => { activeAudioEl = null; resolve(); };
+        audio.play().catch(() => resolve());
+      });
+    } catch (e) { console.warn('Gemini TTS fallback:', e); }
+  }
+  return new Promise(resolve => {
+    if (!('speechSynthesis' in window)) return resolve();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP'; u.rate = rate; u.pitch = 1.0;
+    const chosen = availableJaVoices.find(v => v.voiceURI === state.browserVoiceURI) || availableJaVoices[0];
+    if (chosen) u.voice = chosen;
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
+    speechSynthesis.speak(u);
+  });
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ==================== 1. HOME VIEW ==================== */
+function renderHome() {
+  const due = getDueVocab().length;
+  const dp = state.dailyPlan || {};
+  const doneCount = ['srs', 'read', 'grammar', 'talk'].filter(k => dp[k]).length;
+  document.getElementById('homeDueCount').textContent = due;
+  document.getElementById('homePlanBar').style.width = `${doneCount * 25}%`;
+  document.getElementById('homePlanSub').textContent = `${doneCount} of 4 daily goals completed • 15 min/day builds real fluency`;
+  document.getElementById('homeCurrentLvlBadge').textContent = state.currentLevel;
+  document.getElementById('homeTodayMins').textContent = `${state.stats.minutesByDay[todayKey()] || 1} min today`;
+
+  const items = [
+    { key: 'srs', title: `Review Due SRS Cards (${due} due)`, sub: 'Timed spaced repetition • 5 min', action: () => { practiceSub = 'srs'; switchTab('practice'); } },
+    { key: 'read', title: 'Read & Shadow 1 Story Episode', sub: `Current level: ${state.currentLevel} • 5 min`, action: () => switchTab('read') },
+    { key: 'grammar', title: 'Drill 1 Grammar Point or Kana', sub: 'Grammar Dojo & Conjugations • 3 min', action: () => { practiceSub = 'grammar'; switchTab('practice'); } },
+    { key: 'talk', title: 'Complete 1 Real-Time Voice Exchange', sub: 'Speak aloud with live coaching • 2 min', action: () => switchTab('talk') }
+  ];
+
+  const list = document.getElementById('dailyPlanList');
+  list.innerHTML = items.map((it, i) => `
+    <div class="plan-item ${dp[it.key] ? 'done' : ''}" data-pidx="${i}">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="plan-check">${dp[it.key] ? '✓' : ''}</div>
+        <div>
+          <div style="font-size:13.5px;font-weight:800;">${it.title}</div>
+          <div style="font-size:11.5px;color:var(--muted);">${it.sub}</div>
+        </div>
+      </div>
+      <span style="font-size:12px;font-weight:800;color:var(--accent);">${dp[it.key] ? 'Done' : 'Go →'}</span>
+    </div>
+  `).join('');
+  list.querySelectorAll('.plan-item').forEach(el => {
+    el.onclick = () => items[parseInt(el.dataset.pidx, 10)].action();
+  });
+
+  // 28-day heatmap
+  const hm = document.getElementById('heatmapGrid');
+  const cells = [];
+  const today = todayKey();
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const k = d.toISOString().slice(0, 10);
+    const mins = state.stats.minutesByDay[k] || 0;
+    const lv = mins >= 15 ? 'lv3' : (mins >= 5 ? 'lv2' : (mins >= 1 ? 'lv1' : ''));
+    cells.push(`<div class="hm-cell ${lv} ${k === today ? 'today' : ''}" title="${k}: ${mins}m">${d.getDate()}</div>`);
+  }
+  hm.innerHTML = cells.join('');
+
+  // JLPT roadmap bars
+  const levels = getAvailableLevels();
+  document.getElementById('homeRoadmapBars').innerHTML = levels.map(l => {
+    const st = getLevelStats(l.id);
+    const unlocked = isLevelUnlocked(l.id);
+    return `
+      <div style="margin-bottom:10px;">
+        <div class="row" style="font-size:12.5px;font-weight:700;margin-bottom:4px;">
+          <span>${unlocked ? '🔓' : '🔒'} ${l.label}</span>
+          <span>${st.mastered}/${st.total} mastered (${st.pct}%)</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill ${st.pct === 100 ? 'green' : ''}" style="width:${st.pct}%"></div></div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==================== 2. READ & SHADOWING VIEW ==================== */
+function getAvailableLevels() {
+  const list = [...LEVELS];
+  if (state.enabledModules.length > 0) list.push({ id: 'SSW', label: 'SSW Career', sub: 'Specified Skilled Worker' });
+  return list;
+}
+
+function renderReader() {
+  const levels = getAvailableLevels();
+  const lvlWrap = document.getElementById('levelPills');
+  lvlWrap.innerHTML = levels.map(l => {
+    const unlocked = isLevelUnlocked(l.id);
+    const active = state.currentLevel === l.id;
+    return `<button class="chip ${active ? 'active' : ''} ${!unlocked ? 'locked' : ''}" data-lvl="${l.id}">${unlocked ? '' : '🔒 '}${l.label}</button>`;
+  }).join('');
+  lvlWrap.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      const lvl = b.dataset.lvl;
+      if (!isLevelUnlocked(lvl)) {
+        const prev = lvl === 'N4' ? 'JLPT N5' : 'JLPT N4';
+        showToast(`🔒 Master 100% of ${prev} to unlock ${lvl} (or enable Preview Mode in ⚙️)`);
+        return;
+      }
+      stopAllSpeech();
+      state.currentLevel = lvl;
+      const list = state.stories.filter(s => s.level === lvl);
+      if (list[0]) state.currentStoryId = list[0].id;
+      saveState(); renderReader();
+    };
+  });
+
+  const storiesInLvl = state.stories.filter(s => s.level === state.currentLevel);
+  if (!storiesInLvl.some(s => s.id === state.currentStoryId) && storiesInLvl[0]) state.currentStoryId = storiesInLvl[0].id;
+
+  const sp = document.getElementById('storyPills');
+  sp.innerHTML = storiesInLvl.map(s => `
+    <button class="chip ${s.id === state.currentStoryId ? 'active' : ''}" data-sid="${s.id}">
+      ${s.ep ? s.ep + ': ' : ''}${s.titleEn}
+    </button>
+  `).join('');
+  sp.querySelectorAll('button').forEach(b => {
+    b.onclick = () => { stopAllSpeech(); state.currentStoryId = b.dataset.sid; saveState(); renderReader(); };
+  });
+
+  const story = state.stories.find(s => s.id === state.currentStoryId) || state.stories[0];
+  if (!story) return;
+
+  document.getElementById('storyLevelBadge').textContent = story.level;
+  document.getElementById('storySeriesLabel').textContent = story.series ? `${story.series} • ${story.ep || ''}` : '';
+  document.getElementById('storyTitleJp').textContent = story.titleJp;
+  document.getElementById('storyTitleEn').textContent = story.titleEn;
+
+  const cn = document.getElementById('storyCultureNote');
+  if (story.cultureNote) {
+    cn.style.display = 'block';
+    cn.textContent = '🎌 Cultural Tip: ' + story.cultureNote;
+  } else cn.style.display = 'none';
+
+  const vocabIds = new Set();
+  story.sentences.forEach(s => s.tokens.forEach(t => { if (t.v) vocabIds.add(t.v); }));
+  const masteredCnt = [...vocabIds].filter(id => {
+    const v = state.vocab.find(x => x.id === id);
+    return v && isMastered(v);
+  }).length;
+  const pct = vocabIds.size ? Math.round((masteredCnt / vocabIds.size) * 100) : 100;
+  document.getElementById('storyProgressText').textContent = `${masteredCnt}/${vocabIds.size} words mastered (${pct}%)`;
+
+  const body = document.getElementById('storyBody');
+  const furiCls = state.furiMode === 'tap' ? 'furi-tap' : (state.furiMode === 'smart' ? 'furi-smart' : '');
+  body.className = `font-${state.fontSize} ${furiCls} ${state.showEnglish ? '' : 'hide-en'} ${state.blindScript && state.shadowMode ? 'blind-script' : ''}`;
+
+  body.innerHTML = story.sentences.map((sent, idx) => {
+    const jpHtml = sent.tokens.map(tok => {
+      const vocab = tok.v ? state.vocab.find(x => x.id === tok.v) : null;
+      let cls = 'tok';
+      if (tok.g) cls += ' gram';
+      else if (vocab) cls += isMastered(vocab) ? ' vocab mastered' : ' vocab';
+      const inner = tok.r ? `<ruby>${tok.t}<rt>${tok.r}</rt></ruby>` : tok.t;
+      return `<span class="${cls}" data-vid="${tok.v || ''}" data-gid="${tok.g || ''}" data-txt="${tok.t}" data-read="${tok.r || tok.t}">${inner}</span>`;
+    }).join('');
+    return `
+      <div class="sentence-block" data-sidx="${idx}">
+        <div class="sentence-jp">${jpHtml}</div>
+        <div class="sentence-en">${sent.en}</div>
+        <div class="sentence-actions">
+          ${state.shadowMode ? `<button class="mini-pill btn-peek-sent" data-sidx="${idx}">👁 Peek</button><button class="mini-pill btn-loop-sent" data-sidx="${idx}">🔁 Loop</button>` : ''}
+          <button class="mini-pill btn-say-sent" data-sidx="${idx}">🔊 Listen</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  body.querySelectorAll('.tok').forEach(el => {
+    el.onclick = () => {
+      if (el.dataset.gid) openGrammarInspector(el.dataset.gid, el.dataset.txt);
+      else openWordInspector(el.dataset.vid, el.dataset.txt, el.dataset.read);
+    };
+  });
+
+  body.querySelectorAll('.btn-say-sent').forEach(el => {
+    el.onclick = async () => {
+      stopAllSpeech();
+      const idx = parseInt(el.dataset.sidx, 10);
+      const blk = body.querySelector(`.sentence-block[data-sidx="${idx}"]`);
+      if (blk) blk.classList.add('speaking');
+      await speakJapanese(story.sentences[idx].tokens.map(t => t.t).join(''), state.speed);
+      if (blk) blk.classList.remove('speaking');
+      markDailyGoal('read');
+    };
+  });
+
+  body.querySelectorAll('.btn-loop-sent').forEach(el => {
+    el.onclick = async () => {
+      const idx = parseInt(el.dataset.sidx, 10);
+      if (loopingSentenceIdx === idx) { stopAllSpeech(); return; }
+      stopAllSpeech();
+      loopingSentenceIdx = idx;
+      storyStopFlag = false;
+      el.classList.add('active');
+      const blk = body.querySelector(`.sentence-block[data-sidx="${idx}"]`);
+      const text = story.sentences[idx].tokens.map(t => t.t).join('');
+      markDailyGoal('read');
+      while (loopingSentenceIdx === idx && !storyStopFlag) {
+        if (blk) blk.classList.add('speaking');
+        await speakJapanese(text, state.speed);
+        if (blk) blk.classList.remove('speaking');
+        if (loopingSentenceIdx !== idx || storyStopFlag) break;
+        await sleep(state.shadowGap ? 2400 : 700);
+      }
+    };
+  });
+
+  body.querySelectorAll('.btn-peek-sent').forEach(el => {
+    el.onclick = () => {
+      const blk = body.querySelector(`.sentence-block[data-sidx="${el.dataset.sidx}"]`);
+      if (blk) blk.classList.toggle('peek');
+    };
+  });
+
+  const furiLbl = state.furiMode === 'all' ? 'All' : (state.furiMode === 'smart' ? 'Smart' : 'Tap');
+  document.getElementById('btnFuriMode').textContent = `あ Furi: ${furiLbl}`;
+  document.getElementById('btnToggleEn').classList.toggle('active', state.showEnglish);
+  document.getElementById('btnFontSize').textContent = 'Aa ' + state.fontSize.toUpperCase();
+  document.getElementById('btnToggleShadow').classList.toggle('active', state.shadowMode);
+  document.getElementById('shadowBar').classList.toggle('show', state.shadowMode);
+  document.getElementById('btnShadowGap').classList.toggle('active', state.shadowGap);
+  document.getElementById('btnBlindScript').classList.toggle('active', state.blindScript);
+  document.getElementById('speedSelect').value = String(state.speed);
+}
+
+async function playFullStory() {
+  if (isStoryPlaying) { stopAllSpeech(); return; }
+  const story = state.stories.find(s => s.id === state.currentStoryId);
+  if (!story) return;
+  isStoryPlaying = true;
+  storyStopFlag = false;
+  document.getElementById('btnPlayStory').textContent = '⏹';
+  document.getElementById('audioStatusTitle').textContent = (state.shadowMode ? 'Shadowing: ' : 'Narrating: ') + story.titleEn;
+  markDailyGoal('read');
+
+  for (let i = 0; i < story.sentences.length; i++) {
+    if (storyStopFlag) break;
+    const blk = document.querySelector(`.sentence-block[data-sidx="${i}"]`);
+    document.querySelectorAll('.sentence-block.speaking').forEach(el => el.classList.remove('speaking'));
+    if (blk) { blk.classList.add('speaking'); blk.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    await speakJapanese(story.sentences[i].tokens.map(t => t.t).join(''), state.speed);
+    if (state.shadowMode && state.shadowGap && !storyStopFlag) {
+      document.getElementById('audioStatusSub').textContent = '🗣️ Repeat aloud now...';
+      await sleep(2500);
+      document.getElementById('audioStatusSub').textContent = 'Tap words for Radicals • Tap gold underlines for Grammar';
+    }
+  }
+  stopAllSpeech();
+  document.getElementById('audioStatusTitle').textContent = 'Listen to Story Narration';
+}
+
+/* ==================== INSPECTORS (KANJI RADICALS + INLINE GRAMMAR) ==================== */
+function openWordInspector(vid, txt, read) {
+  const vocab = vid ? state.vocab.find(v => v.id === vid) : state.vocab.find(v => v.surface === txt);
+  const wrap = document.getElementById('inspectorContent');
+  if (vocab) {
+    const stage = vocab.srsStage || 0;
+    const mastered = isMastered(vocab);
+    const pct = Math.min(100, Math.round((stage / 5) * 100));
+    wrap.innerHTML = `
+      <div class="row" style="margin-bottom:8px;">
+        <div class="row-wrap">
+          <span class="badge">${vocab.level}</span>
+          ${vocab.pos ? `<span class="badge blue">${vocab.pos}</span>` : ''}
+        </div>
+        <span class="badge ${mastered ? 'green' : 'gold'}">SRS: ${SRS_LABELS[stage]}</span>
+      </div>
+      <div style="font-size:32px;font-weight:800;line-height:1.15;">${vocab.surface}</div>
+      <div style="font-size:15px;color:var(--accent);font-weight:700;margin-top:2px;">${vocab.reading} • ${vocab.romaji}</div>
+      <div style="font-size:16px;font-weight:800;margin:8px 0 10px;">${vocab.meaning}</div>
+
+      ${vocab.radicals ? `<div style="background:var(--surface-2);padding:9px 11px;border-radius:11px;margin-bottom:8px;font-size:12.5px;">
+        <strong>🧩 Kanji Radicals / Parts:</strong><br/>${vocab.radicals}
+      </div>` : ''}
+      ${vocab.mnemonic ? `<div style="background:var(--gold-soft);color:var(--gold);padding:9px 11px;border-radius:11px;margin-bottom:8px;font-size:12.5px;font-weight:600;">
+        💡 Mnemonic: ${vocab.mnemonic}
+      </div>` : ''}
+      ${vocab.exampleJp ? `<div style="background:var(--surface-2);padding:9px 11px;border-radius:11px;margin-bottom:10px;font-size:13px;">
+        <div class="row"><strong>📖 In Context</strong><button class="mini-pill" id="btnSayEx">🔊 Hear</button></div>
+        <div style="font-weight:700;margin-top:4px;">${vocab.exampleJp}</div>
+        <div style="color:var(--muted);font-size:12px;">${vocab.exampleEn || ''}</div>
+      </div>` : ''}
+
+      <div class="prog-track" style="margin-bottom:12px;"><div class="prog-fill ${mastered ? 'green' : ''}" style="width:${pct}%"></div></div>
+      <div class="row-wrap">
+        <button class="btn btn-primary" style="flex:1;" id="btnSpeakWord">🔊 Pronounce</button>
+        <button class="btn btn-indigo" style="flex:1;" id="btnQueueWord">⏱ Review Due</button>
+        <button class="btn btn-green" style="flex:1;" id="btnMarkWord">${mastered ? 'Unmaster' : 'Master ✓'}</button>
+      </div>
+    `;
+    document.getElementById('btnSpeakWord').onclick = () => speakJapanese(vocab.surface, 0.85);
+    if (document.getElementById('btnSayEx')) {
+      document.getElementById('btnSayEx').onclick = () => speakJapanese(vocab.exampleJp, state.speed);
+    }
+    document.getElementById('btnQueueWord').onclick = () => {
+      vocab.srsStage = Math.min(1, vocab.srsStage || 0);
+      vocab.nextReview = 0;
+      saveState(); updateBadges(); closeModal('inspectorSheet');
+      showToast(`Added 「${vocab.surface}」 to SRS Due Queue!`);
+    };
+    document.getElementById('btnMarkWord').onclick = () => {
+      vocab.srsStage = mastered ? 1 : 5;
+      vocab.nextReview = mastered ? 0 : Date.now() + 30240 * 60000;
+      saveState(); updateBadges(); closeModal('inspectorSheet'); renderReader();
+      showToast(mastered ? 'Moved back to SRS review' : `Mastered 「${vocab.surface}」! Smart Furigana updated.`);
+    };
+  } else {
+    wrap.innerHTML = `
+      <div style="font-size:28px;font-weight:800;">${txt}</div>
+      <div style="font-size:14px;color:var(--muted);margin:4px 0 12px;">Reading: ${read} (Supporting phrase / particle)</div>
+      <button class="btn btn-primary btn-block" id="btnSpeakTok">🔊 Pronounce</button>
+    `;
+    document.getElementById('btnSpeakTok').onclick = () => speakJapanese(txt, 0.85);
+  }
+  openModal('inspectorSheet');
+  speakJapanese(vocab ? vocab.surface : txt, 0.88);
+}
+
+function openGrammarInspector(gid, fallbackTxt) {
+  const g = (window.KM_GRAMMAR || []).find(x => x.id === gid);
+  const wrap = document.getElementById('inspectorContent');
+  if (!g) return openWordInspector('', fallbackTxt, fallbackTxt);
+  wrap.innerHTML = `
+    <div class="row" style="margin-bottom:8px;">
+      <span class="badge gold">📘 Inline Grammar Note</span>
+      <span class="badge">${g.level}</span>
+    </div>
+    <div style="font-size:26px;font-weight:800;">${g.pattern}</div>
+    <div style="font-size:14px;color:var(--accent);font-weight:700;margin-bottom:8px;">${g.meaning}</div>
+    <div style="background:var(--surface-2);padding:10px 12px;border-radius:12px;margin-bottom:9px;font-size:13px;">
+      <strong>Structure:</strong> ${g.structure}<br/>
+      <div style="color:var(--muted);margin-top:5px;">${g.nuance}</div>
+    </div>
+    <div style="background:var(--indigo-soft);padding:10px 12px;border-radius:12px;margin-bottom:10px;font-size:13.5px;">
+      <div class="row"><strong>Polite:</strong><button class="mini-pill" id="btnSayGPol">🔊 Hear</button></div>
+      <div style="font-weight:700;margin:3px 0 6px;">${g.politeEx}</div>
+      <div class="row"><strong>Casual:</strong><button class="mini-pill" id="btnSayGCas">🔊 Hear</button></div>
+      <div style="font-weight:700;margin:3px 0 6px;">${g.casualEx}</div>
+      <div style="font-size:12px;color:var(--muted);">${g.exampleEn}</div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="closeModal('inspectorSheet')">Got it!</button>
+  `;
+  document.getElementById('btnSayGPol').onclick = () => speakJapanese(g.politeEx, state.speed);
+  document.getElementById('btnSayGCas').onclick = () => speakJapanese(g.casualEx, state.speed);
+  openModal('inspectorSheet');
+  markDailyGoal('grammar');
+}
+
+/* ==================== 3. TALK (REAL-TIME VOICE + INSTANT COACHING) ==================== */
+let voiceMode = 'handsfree';
+let currentScenarioId = 'konbini';
+let chatHistory = [];
+let recognition = null;
+let isListening = false;
+let liveWs = null, liveAudioCtx = null, liveMicStream = null, liveProcessor = null, livePlayCtx = null;
+let liveNextTime = 0, liveActiveSources = [], isLiveConnected = false;
+
+function getScenario() {
+  return (window.KM_SCENARIOS || []).find(s => s.id === currentScenarioId) || (window.KM_SCENARIOS || [])[0];
+}
+
+function initTalkView() {
+  const sc = getScenario();
+  const pills = document.getElementById('scenarioPills');
+  pills.innerHTML = (window.KM_SCENARIOS || []).map(s => `
+    <button class="chip ${s.id === currentScenarioId ? 'active' : ''}" data-sc="${s.id}">${s.label}</button>
+  `).join('');
+  pills.querySelectorAll('button').forEach(b => {
+    b.onclick = () => { stopVoiceSession(); currentScenarioId = b.dataset.sc; chatHistory = []; initTalkView(); };
+  });
+
+  document.getElementById('scenarioTitle').textContent = sc.title;
+  document.getElementById('talkEngineBadge').textContent =
+    voiceMode === 'live' ? '⚡ Gemini Live 1' : (state.apiKey ? '✨ Gemini 3.8 Coaching' : '🎙️ Hands-Free + Coaching');
+  document.getElementById('btnTalkFuri').textContent = `あ Furi: ${state.talkShowFuri ? 'ON' : 'OFF'}`;
+  document.getElementById('btnTalkEn').textContent = `EN: ${state.talkShowEn ? 'ON' : 'BLUR'}`;
+
+  if (chatHistory.length === 0) chatHistory.push({ role: 'ai', ...sc.opener });
+  renderChatFeed();
+
+  document.getElementById('quickReplies').innerHTML = sc.chips.map((c, i) => `
+    <button class="quick-chip" data-ci="${i}"><strong>${c.jp}</strong><span>${c.en}</span></button>
+  `).join('');
+  document.getElementById('quickReplies').querySelectorAll('button').forEach(b => {
+    b.onclick = () => handleUserUtterance(sc.chips[parseInt(b.dataset.ci, 10)].jp);
+  });
+}
+
+function renderChatFeed() {
+  const feed = document.getElementById('chatFeed');
+  feed.className = `chat-feed ${state.talkShowFuri ? '' : 'talk-hide-furi'} ${state.talkShowEn ? '' : 'talk-hide-en'}`;
+  feed.innerHTML = chatHistory.map((m, i) => {
+    if (m.role === 'user') return `<div class="bubble user"><div class="bubble-jp">${m.jp}</div></div>`;
+    return `
+      <div class="bubble ai" onclick="this.classList.toggle('revealed')">
+        <div class="bubble-jp">${m.jp}</div>
+        ${m.furi ? `<div class="bubble-furi">${m.furi}</div>` : ''}
+        ${m.en ? `<div class="bubble-en">${m.en}</div>` : ''}
+        ${m.correction ? `<div class="correction-box"><strong>✨ Natural Coaching:</strong> ${m.correction}</div>` : ''}
+        ${m.tip ? `<div class="bubble-tip">💡 ${m.tip}</div>` : ''}
+        <div style="margin-top:6px;"><button class="mini-pill" onclick="event.stopPropagation();speakJapanese(chatHistory[${i}].jp, state.speed)">🔊 Replay</button></div>
+      </div>
+    `;
+  }).join('');
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function setOrbVisual(mode, statusTxt, hintTxt) {
+  const orb = document.getElementById('btnVoiceOrb');
+  orb.classList.remove('listening', 'speaking');
+  if (mode === 'listening') { orb.classList.add('listening'); orb.textContent = '⏹'; }
+  else if (mode === 'speaking') { orb.classList.add('speaking'); orb.textContent = '🔊'; }
+  else orb.textContent = '🎙️';
+  if (statusTxt) document.getElementById('voiceStatus').textContent = statusTxt;
+  if (hintTxt) document.getElementById('voiceHint').textContent = hintTxt;
+}
+
+function pulseRings(level) {
+  const r1 = document.getElementById('orbRing1'), r2 = document.getElementById('orbRing2');
+  if (r1) r1.style.transform = `scale(${(1 + Math.min(0.35, level * 2.5)).toFixed(2)})`;
+  if (r2) r2.style.transform = `scale(${(1 + Math.min(0.55, level * 3.8)).toFixed(2)})`;
+}
+
+function generateOfflineCoachingReply(userText, scId) {
+  const hasPolite = /です|ます|ください|お願い|いたします|ございます|でしょう/.test(userText);
+  let correction = hasPolite
+    ? 'Great polite Japanese! Your sentence ending sounds natural and respectful.'
+    : `Good try! Adding 「〜お願いします」 or 「〜です/ます」 makes "${userText}" sound smoother and more polite in daily Japan.`;
+
+  const map = {
+    konbini: { jp: 'かしこまりました！お会計は四百八十円になります。お支払い方法はいかがなさいますか？', furi: 'かしこまりました！ おかいけい は よんひゃくはちじゅうえん に なります。', en: 'Certainly! Your total is 480 yen. How would you like to pay?', tip: 'Try: 「カードでお願いします。」 or 「現金でお願いします。」' },
+    cafe: { jp: 'かしこまりました！サイズはMでよろしいですか？こちらでお召し上がりですか？', furi: 'かしこまりました！ サイズ は M で よろしいですか？', en: 'Certainly! Is medium size okay? Will you be having it here?', tip: 'Try: 「はい、ここで飲みます。」' },
+    station: { jp: '渋谷駅ですね。山手線の三番ホームから乗ってください。乗り換えなしで着きますよ。', furi: 'しぶやえき ですね。 やまのてせん の さんばん ホーム から のってください。', en: 'Shibuya Station, right? Please board from Yamanote Line Platform 3. No transfer needed.', tip: 'Try: 「ありがとうございます！三番ホームですね。」' },
+    clinic: { jp: 'そうですか、つらいですね。お熱は何度くらいありますか？お薬を出しておきますので、食後に飲んでくださいね。', furi: 'そうですか、 つらい ですね。 おねつ は なんど くらい ありますか？', en: 'I see, that sounds rough. How high is your fever? I will prescribe medicine—please take it after meals.', tip: 'Try: 「三十八度あります。ありがとうございます。」' },
+    post: { jp: '承知しました。航空便でしたら五日から一週間で届きます。こちらに住所とお名前を書いていただけますか？', furi: 'しょうちしました。 こうくうびん でしたら いつか から いっしゅうかん で とどきます。', en: 'Understood. By airmail it arrives in 5 to 7 days. Could you write your address and name here?', tip: 'Try: 「はい、わかりました。料金はいくらですか？」' },
+    leave: { jp: '事前に準備してくれて助かるよ。来週の金曜日ね、大丈夫だよ。しっかり休んでね。', furi: 'じぜん に じゅんび してくれて たすかるよ。 らいしゅう の きんようび ね、 だいじょうぶ だよ。', en: 'Preparing in advance really helps. Next Friday is totally fine—get some good rest.', tip: 'Great Ho-Ren-So! Reply: 「ありがとうございます。よろしくお願いします。」' },
+    meeting: { jp: 'とてもいい提案ですね！たしかに事前に資料を共有すれば、誤解も減りそうですね。来週から試してみましょう。', furi: 'とても いい ていあん ですね！ たしかに じぜん に しりょう を きょうゆう すれば、 ごかい も へりそうですね。', en: 'That is a great suggestion! Sharing documents in advance will surely reduce misunderstandings. Let us try it from next week.', tip: 'N3 Reply: 「はい、ぜひ協力させてください！」' },
+    ssw_hotel: { jp: 'とても丁寧なご案内ですね！卵のアレルギーがあるのですが、明日の朝食は大丈夫でしょうか？', furi: 'とても ていねい な ごあんない ですね！ たまご の アレルギー が あるのですが、 あした の ちょうしょく は だいじょうぶ でしょうか？', en: 'Such polite service! I have an egg allergy—will tomorrow’s breakfast be okay?', tip: 'SSW Keigo: 「かしこまりました。厨房に確認いたします。」' },
+    ssw_care: { jp: 'ありがとう、あなたに介助してもらうと安心するよ。今日は体調もいいし、朝ご飯が楽しみだね。', furi: 'ありがとう、 あなた に かいじょ してもらうと あんしん するよ。 きょう は たいちょう も いいし、 あさごはん が たのしみ だね。', en: 'Thank you, I feel safe when you assist me. I feel good today and look forward to breakfast.', tip: 'Kaigo Reply: 「よかったです！ゆっくり移動しましょうね。」' },
+    ssw_factory: { jp: 'すぐに非常停止して報告してくれてありがとう！それが一番正しい安全対応だよ。一緒に機械を確認しよう。', furi: 'すぐ に ひじょうていし して ほうこく してくれて ありがとう！ それ が いちばん ただしい あんぜん たいおう だよ。', en: 'Thank you for hitting E-stop and reporting immediately! That is the exact right safety response. Let us inspect the machine together.', tip: 'Reply: 「はい、よろしくお願いします！」' }
+  };
+  return { ...(map[scId] || map.cafe), correction };
+}
+
+async function generateGeminiChatReply(userText) {
+  const sc = getScenario();
+  const prompt = `${sc.system}
+Recent chat:
+${chatHistory.slice(-6).map(m => `${m.role === 'user' ? 'Learner' : 'Tutor'}: ${m.jp}`).join('\n')}
+Learner just said: "${userText}"
+
+Return ONLY valid JSON:
+{"jp":"natural 1-2 sentence Japanese response","furi":"spaced hiragana reading","en":"English translation","correction":"1 short line checking the learner's phrasing: if natural praise it; if slightly unnatural show 'Better: [JP] — Why: [reason]'","tip":"1 short suggested next Japanese reply"}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+  });
+  if (!res.ok) throw new Error('Gemini Chat HTTP ' + res.status);
+  const data = await res.json();
+  return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+}
+
+async function handleUserUtterance(text) {
+  const clean = (text || '').trim();
+  if (!clean) return;
+  markDailyGoal('talk');
+
+  if (voiceMode === 'live' && isLiveConnected && liveWs && liveWs.readyState === WebSocket.OPEN) {
+    chatHistory.push({ role: 'user', jp: clean }); renderChatFeed();
+    liveWs.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: clean }] }], turnComplete: true } }));
+    return;
+  }
+
+  chatHistory.push({ role: 'user', jp: clean }); renderChatFeed();
+  setOrbVisual('speaking', 'Sensei is thinking...', 'Checking grammar & preparing reply');
+
+  let reply;
+  if (state.apiKey) {
+    try { reply = await generateGeminiChatReply(clean); }
+    catch { reply = generateOfflineCoachingReply(clean, currentScenarioId); }
+  } else {
+    reply = generateOfflineCoachingReply(clean, currentScenarioId);
+  }
+  chatHistory.push({ role: 'ai', ...reply }); renderChatFeed();
+  setOrbVisual('speaking', 'Sensei is speaking...', reply.en || '');
+  await speakJapanese(reply.jp, state.speed);
+
+  if (document.getElementById('chkContinuous').checked && voiceMode === 'handsfree' && isListening) {
+    startHandsFreeRecognition();
+  } else {
+    isListening = false;
+    setOrbVisual('idle', 'Tap Microphone to Reply', 'Hands-free voice loop ready');
+  }
+}
+
+function startHandsFreeRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Use Chrome on Android for live mic input, or type below'); return; }
+  stopAllSpeech();
+  recognition = new SR();
+  recognition.lang = 'ja-JP'; recognition.interimResults = true; recognition.continuous = false;
+  isListening = true;
+  setOrbVisual('listening', 'Listening in Japanese...', 'Speak naturally — instant feedback follows');
+  let finalT = '';
+  recognition.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalT += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    document.getElementById('voiceHint').textContent = 'Heard: ' + (finalT || interim);
+    pulseRings(0.28);
+  };
+  recognition.onerror = (e) => {
+    if (e.error === 'not-allowed') showToast('Allow Microphone access in browser settings');
+    isListening = false; pulseRings(0); setOrbVisual('idle', 'Tap Mic to Speak', 'Mic error: ' + e.error);
+  };
+  recognition.onend = () => {
+    pulseRings(0);
+    if (finalT.trim()) handleUserUtterance(finalT.trim());
+    else if (isListening) { isListening = false; setOrbVisual('idle', 'Tap Mic to Speak Again', 'Speak clearly in Japanese'); }
+  };
+  recognition.start();
+}
+
+// Gemini Live 1 Full-Duplex WebSocket
+function float32ToPcm16Base64(float32Arr, inRate, outRate = 16000) {
+  const ratio = inRate / outRate;
+  const newLen = Math.floor(float32Arr.length / ratio);
+  const pcm = new Int16Array(newLen);
+  for (let i = 0; i < newLen; i++) {
+    const s = Math.max(-1, Math.min(1, float32Arr[Math.floor(i * ratio)]));
+    pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  const bytes = new Uint8Array(pcm.buffer);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function playPcm24kChunk(base64) {
+  if (!livePlayCtx) livePlayCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+  if (livePlayCtx.state === 'suspended') livePlayCtx.resume();
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const int16 = new Int16Array(bytes.buffer);
+  const f32 = new Float32Array(int16.length);
+  for (let i = 0; i < int16.length; i++) f32[i] = int16[i] / 32768;
+  const buf = livePlayCtx.createBuffer(1, f32.length, 24000);
+  buf.copyToChannel(f32, 0);
+  const src = livePlayCtx.createBufferSource();
+  src.buffer = buf; src.connect(livePlayCtx.destination);
+  liveNextTime = Math.max(livePlayCtx.currentTime + 0.02, liveNextTime);
+  src.start(liveNextTime); liveNextTime += buf.duration;
+  liveActiveSources.push(src);
+  src.onended = () => {
+    liveActiveSources = liveActiveSources.filter(x => x !== src);
+    if (liveActiveSources.length === 0 && isLiveConnected) setOrbVisual('listening', 'Live Connected — Speak Japanese!', 'Real-time voice-to-voice active');
+  };
+}
+function clearLiveAudioQueue() {
+  liveActiveSources.forEach(s => { try { s.stop(); } catch {} });
+  liveActiveSources = [];
+  if (livePlayCtx) liveNextTime = livePlayCtx.currentTime;
+}
+async function startGeminiLiveSession() {
+  if (!state.apiKey) { showToast('Paste your free Gemini API key in ⚙️ Settings to unlock Gemini Live'); openSettingsModal(); return; }
+  stopVoiceSession();
+  setOrbVisual('listening', 'Connecting to Gemini Live...', 'Opening studio bidirectional stream');
+  try {
+    liveMicStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch { setOrbVisual('idle', 'Mic Permission Needed', 'Allow microphone over HTTPS'); return; }
+  livePlayCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+  liveNextTime = livePlayCtx.currentTime;
+  const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(state.apiKey)}`;
+  liveWs = new WebSocket(wsUrl);
+  const sc = getScenario();
+  let curAi = '', curUser = '';
+  liveWs.onopen = () => {
+    liveWs.send(JSON.stringify({
+      setup: {
+        model: 'models/gemini-live-1',
+        systemInstruction: { parts: [{ text: `${sc.system} Speak natural Japanese clearly. Gently correct major phrasing mistakes in 1 brief sentence if needed.` }] },
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: state.studioVoice || 'Kore' } } } },
+        inputAudioTranscription: {}, outputAudioTranscription: {}
+      }
+    }));
+  };
+  liveWs.onmessage = async (ev) => {
+    const raw = typeof ev.data === 'string' ? ev.data : await ev.data.text();
+    let msg; try { msg = JSON.parse(raw); } catch { return; }
+    if (msg.setupComplete) {
+      isLiveConnected = true; markDailyGoal('talk');
+      setOrbVisual('listening', 'Live Connected — Speak Japanese!', 'Real-time streaming via Gemini Live 1');
+      liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = liveAudioCtx.createMediaStreamSource(liveMicStream);
+      liveProcessor = liveAudioCtx.createScriptProcessor(4096, 1, 1);
+      liveProcessor.onaudioprocess = (e) => {
+        if (!isLiveConnected || !liveWs || liveWs.readyState !== WebSocket.OPEN) return;
+        const inp = e.inputBuffer.getChannelData(0);
+        let sum = 0; for (let i = 0; i < inp.length; i++) sum += Math.abs(inp[i]);
+        pulseRings(sum / inp.length);
+        liveWs.send(JSON.stringify({ realtimeInput: { audio: { data: float32ToPcm16Base64(inp, liveAudioCtx.sampleRate, 16000), mimeType: 'audio/pcm;rate=16000' } } }));
+      };
+      src.connect(liveProcessor); liveProcessor.connect(liveAudioCtx.destination);
+      return;
+    }
+    const scObj = msg.serverContent; if (!scObj) return;
+    if (scObj.interrupted) { clearLiveAudioQueue(); setOrbVisual('listening', 'Listening...', 'Interrupted — go ahead!'); }
+    if (scObj.inputTranscription?.text) { curUser += scObj.inputTranscription.text; document.getElementById('voiceHint').textContent = 'You: ' + curUser; }
+    if (scObj.outputTranscription?.text) curAi += scObj.outputTranscription.text;
+    for (const p of (scObj.modelTurn?.parts || [])) {
+      if (p.inlineData?.data && (p.inlineData.mimeType || '').includes('audio')) {
+        setOrbVisual('speaking', 'Sensei is speaking live...', 'Interrupt anytime');
+        playPcm24kChunk(p.inlineData.data);
+      }
+    }
+    if (scObj.turnComplete) {
+      if (curUser.trim()) { chatHistory.push({ role: 'user', jp: curUser.trim() }); curUser = ''; }
+      if (curAi.trim()) { chatHistory.push({ role: 'ai', jp: curAi.trim(), en: 'Live Voice Reply' }); curAi = ''; }
+      renderChatFeed();
+    }
+  };
+  liveWs.onerror = () => { showToast('Live connection error — verify Gemini API key'); stopVoiceSession(); };
+  liveWs.onclose = () => { if (isLiveConnected) stopVoiceSession(); };
+}
+function stopVoiceSession() {
+  isListening = false;
+  if (recognition) { try { recognition.stop(); } catch {} recognition = null; }
+  isLiveConnected = false; clearLiveAudioQueue();
+  if (liveProcessor) { try { liveProcessor.disconnect(); } catch {} liveProcessor = null; }
+  if (liveAudioCtx) { try { liveAudioCtx.close(); } catch {} liveAudioCtx = null; }
+  if (liveMicStream) { liveMicStream.getTracks().forEach(t => t.stop()); liveMicStream = null; }
+  if (liveWs) { try { liveWs.close(); } catch {} liveWs = null; }
+  pulseRings(0);
+  setOrbVisual('idle', 'Tap Microphone to Speak Japanese',
+    voiceMode === 'live' ? 'Full-duplex real-time Japanese call (Gemini Live 1)' : 'Real-time speech + instant grammar correction');
+}
+
+/* ==================== 4. PRACTICE HUB (SRS, 6 QUIZZES, MOCK EXAM, GRAMMAR DOJO, KANA STUDIO) ==================== */
+let practiceSub = 'srs'; // 'srs' | 'quizzes' | 'mock' | 'grammar' | 'kana'
+let quizSubMode = 'kanji'; // 'kanji' | 'listen' | 'sentence' | 'particle'
+let grammarSubMode = 'library'; // 'library' | 'conjugate'
+let grammarLvlFilter = 'ALL';
+let kanaScript = 'hiragana'; // 'hiragana' | 'katakana' | 'quiz'
+let mockTimerHandle = null;
+
+function renderPractice() {
+  clearInterval(mockTimerHandle);
+  document.querySelectorAll('#practiceSubtabs .subtab').forEach(b => b.classList.toggle('active', b.dataset.psub === practiceSub));
+  const c = document.getElementById('practiceContainer');
+  if (practiceSub === 'srs') renderSrsQueue(c);
+  else if (practiceSub === 'quizzes') renderQuizzes(c);
+  else if (practiceSub === 'mock') renderMockHome(c);
+  else if (practiceSub === 'grammar') renderGrammarDojo(c);
+  else if (practiceSub === 'kana') renderKanaStudio(c);
+}
+
+// 4A. True Timed SRS Queue
+function renderSrsQueue(c) {
+  const dueList = getDueVocab();
+  if (!dueList.length) {
+    c.innerHTML = `<div class="card" style="text-align:center;padding:24px 16px;">
+      <div style="font-size:38px;">🎉</div>
+      <strong style="font-size:17px;">All Due SRS Reviews Complete!</strong>
+      <p style="font-size:13px;color:var(--muted);">Great job staying ahead of your spaced repetition schedule. Try a Quiz, Mock Exam, or Read a Story next.</p>
+      <button class="btn btn-primary" onclick="practiceSub='quizzes';renderPractice();">Go to Quizzes →</button>
+    </div>`;
+    return;
+  }
+  const card = dueList[0];
+  let revealed = false;
+
+  function draw() {
+    c.innerHTML = `
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <span class="badge">${card.level}</span>
+          <span class="badge accent">${dueList.length} due now • Stage: ${SRS_LABELS[card.srsStage || 0]}</span>
+        </div>
+        <div class="srs-card">
+          <div style="font-size:38px;font-weight:800;line-height:1.2;">${card.surface}</div>
+          <div style="margin-top:8px;"><button class="mini-pill" id="btnSrsHear">🔊 Listen</button></div>
+          ${revealed ? `
+            <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);text-align:left;">
+              <div style="text-align:center;">
+                <div style="font-size:16px;font-weight:800;color:var(--accent);">${card.reading} (${card.romaji})</div>
+                <div style="font-size:18px;font-weight:800;margin:4px 0 8px;">${card.meaning}</div>
+              </div>
+              ${card.radicals ? `<div style="font-size:12px;color:var(--muted);margin-bottom:4px;"><strong>🧩 Radicals:</strong> ${card.radicals}</div>` : ''}
+              ${card.mnemonic ? `<div style="font-size:12px;color:var(--gold);font-weight:600;margin-bottom:6px;">💡 ${card.mnemonic}</div>` : ''}
+              ${card.exampleJp ? `<div style="font-size:12.5px;background:var(--surface);padding:7px 9px;border-radius:9px;"><strong>${card.exampleJp}</strong><br/><span style="color:var(--muted);">${card.exampleEn || ''}</span></div>` : ''}
+            </div>
+          ` : `<div style="font-size:12px;color:var(--muted);margin-top:12px;">Recall the reading & meaning, then tap Show Answer</div>`}
+        </div>
+        ${!revealed
+          ? `<button class="btn btn-indigo btn-block" id="btnSrsReveal">Show Answer</button>`
+          : `<div class="srs-btns">
+               <button class="srs-rate" style="background:#dc2626;" data-r="again">Again<span>10m</span></button>
+               <button class="srs-rate" style="background:#d97706;" data-r="hard">Hard<span>${SRS_LABELS[Math.max(1, card.srsStage || 1)]}</span></button>
+               <button class="srs-rate" style="background:#0f9d58;" data-r="good">Good<span>${SRS_LABELS[Math.min(5, (card.srsStage || 0) + 1)]}</span></button>
+               <button class="srs-rate" style="background:#2563eb;" data-r="easy">Easy<span>${SRS_LABELS[Math.min(5, (card.srsStage || 0) + 2)]}</span></button>
+             </div>`
+        }
+      </div>
+    `;
+    document.getElementById('btnSrsHear').onclick = () => speakJapanese(card.surface, 0.85);
+    if (!revealed) {
+      document.getElementById('btnSrsReveal').onclick = () => { revealed = true; speakJapanese(card.surface, 0.85); draw(); };
+    } else {
+      c.querySelectorAll('.srs-rate').forEach(btn => {
+        btn.onclick = () => {
+          applySrsRating(card, btn.dataset.r);
+          renderSrsQueue(c);
+        };
+      });
+    }
+  }
+  draw();
+}
+
+// 4B. 4 Interactive Quiz Modes
+function renderQuizzes(c) {
+  c.innerHTML = `
+    <div class="scroll-x" style="margin-bottom:10px;">
+      <button class="chip ${quizSubMode === 'kanji' ? 'active' : ''}" data-qm="kanji">📖 Kanji & Reading</button>
+      <button class="chip ${quizSubMode === 'listen' ? 'active' : ''}" data-qm="listen">🎧 Listening</button>
+      <button class="chip ${quizSubMode === 'sentence' ? 'active' : ''}" data-qm="sentence">🧩 Sentence Builder</button>
+      <button class="chip ${quizSubMode === 'particle' ? 'active' : ''}" data-qm="particle">✏️ Particles</button>
+    </div>
+    <div class="card" id="quizStage"></div>
+  `;
+  c.querySelectorAll('[data-qm]').forEach(b => {
+    b.onclick = () => { quizSubMode = b.dataset.qm; renderQuizzes(c); };
+  });
+  const stage = document.getElementById('quizStage');
+  if (quizSubMode === 'kanji') renderKanjiQuiz(stage);
+  else if (quizSubMode === 'listen') renderListeningQuiz(stage);
+  else if (quizSubMode === 'sentence') renderSentenceBuilder(stage);
+  else renderParticleQuiz(stage);
+}
+
+function renderKanjiQuiz(stage) {
+  const pool = state.vocab.filter(v => isLevelUnlocked(v.level));
+  const activePool = pool.filter(v => v.level === state.currentLevel);
+  const src = activePool.length >= 4 ? activePool : pool;
+  const unm = src.filter(v => !isMastered(v));
+  const target = (unm.length ? unm : src)[Math.floor(Math.random() * (unm.length ? unm.length : src.length))];
+  const opts = [target, ...pool.filter(v => v.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+  let answered = false;
+
+  stage.innerHTML = `
+    <div class="row" style="margin-bottom:6px;"><strong>Kanji & Reading Match</strong><span class="badge">${target.level}</span></div>
+    <div style="text-align:center;padding:14px 0;">
+      <div style="font-size:38px;font-weight:800;">${target.surface}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">${target.reading}</div>
+      <button class="mini-pill" id="btnQSay" style="margin-top:6px;">🔊 Listen</button>
+    </div>
+    ${opts.map(o => `<button class="quiz-option" data-id="${o.id}">${o.meaning}</button>`).join('')}
+    <div id="qFeed"></div>
+  `;
+  document.getElementById('btnQSay').onclick = () => speakJapanese(target.surface, 0.85);
+  stage.querySelectorAll('.quiz-option').forEach(b => {
+    b.onclick = () => {
+      if (answered) return; answered = true;
+      const ok = b.dataset.id === target.id;
+      b.classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) stage.querySelector(`[data-id="${target.id}"]`)?.classList.add('correct');
+      applySrsRating(target, ok ? 'good' : 'again');
+      document.getElementById('qFeed').innerHTML = `
+        <div class="row" style="background:var(--surface-2);padding:10px;border-radius:12px;">
+          <div style="font-size:12.5px;"><strong>${ok ? '✅ Correct!' : '💡 Keep reviewing!'}</strong><br/>${target.mnemonic || target.meaning}</div>
+          <button class="btn btn-primary btn-sm" id="btnQNext">Next →</button>
+        </div>`;
+      document.getElementById('btnQNext').onclick = () => renderKanjiQuiz(stage);
+    };
+  });
+}
+
+function renderListeningQuiz(stage) {
+  const list = (window.KM_LISTENING_QUIZ || []).filter(q => isLevelUnlocked(q.level));
+  const q = list[Math.floor(Math.random() * list.length)];
+  const opts = [...q.options].sort(() => Math.random() - 0.5);
+  let answered = false;
+
+  stage.innerHTML = `
+    <div class="row" style="margin-bottom:8px;"><strong>🎧 Listening Comprehension</strong><span class="badge">${q.level}</span></div>
+    <div style="background:var(--indigo-soft);padding:14px;border-radius:14px;text-align:center;margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:800;color:var(--indigo);margin-bottom:8px;">${q.context}</div>
+      <button class="btn btn-indigo" id="btnPlayLQ" style="border-radius:999px;padding:11px 22px;">🔊 Play Dialogue</button>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:8px;" id="lqScript">Tap Play, listen carefully, then answer below</div>
+    </div>
+    <div style="font-size:14px;font-weight:800;margin-bottom:9px;">${q.question}</div>
+    ${opts.map((o, i) => `<button class="quiz-option" data-oi="${i}">${o}</button>`).join('')}
+    <div id="lqFeed"></div>
+  `;
+  document.getElementById('btnPlayLQ').onclick = () => speakJapanese(q.audioJp, 0.88);
+  speakJapanese(q.audioJp, 0.88);
+  stage.querySelectorAll('.quiz-option').forEach(b => {
+    b.onclick = () => {
+      if (answered) return; answered = true;
+      const chosen = opts[parseInt(b.dataset.oi, 10)];
+      const ok = chosen === q.answer;
+      b.classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) {
+        const ci = opts.indexOf(q.answer);
+        stage.querySelector(`[data-oi="${ci}"]`)?.classList.add('correct');
+      }
+      document.getElementById('lqScript').innerHTML = `<strong>Script:</strong> ${q.audioJp}`;
+      document.getElementById('lqFeed').innerHTML = `
+        <div class="row" style="background:var(--surface-2);padding:10px;border-radius:12px;">
+          <strong>${ok ? '✅ Sharp listening!' : '💡 Replay the audio with the script!'}</strong>
+          <button class="btn btn-primary btn-sm" id="btnLQNext">Next →</button>
+        </div>`;
+      document.getElementById('btnLQNext').onclick = () => renderListeningQuiz(stage);
+    };
+  });
+}
+
+function renderSentenceBuilder(stage) {
+  const list = (window.KM_SENTENCE_BUILD || []).filter(s => isLevelUnlocked(s.level));
+  const item = list[Math.floor(Math.random() * list.length)];
+  const shuffled = item.chunks.map((txt, idx) => ({ txt, idx })).sort(() => Math.random() - 0.5);
+  let picked = [];
+
+  function draw() {
+    stage.innerHTML = `
+      <div class="row" style="margin-bottom:8px;"><strong>🧩 Sentence Builder</strong><span class="badge">${item.level}</span></div>
+      <div style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:10px;">Build in Japanese: <strong style="color:var(--text);">"${item.en}"</strong></div>
+      <div class="chunk-tray" id="sbTray">
+        ${picked.length ? picked.map((p, i) => `<button class="chunk-btn" data-rm="${i}">${p.txt}</button>`).join('') : '<span style="font-size:12px;color:var(--muted);margin:auto;">Tap Japanese blocks below in order...</span>'}
+      </div>
+      <div class="row-wrap" style="margin-bottom:12px;">
+        ${shuffled.map((s, i) => `<button class="chunk-btn ${picked.some(p => p.idx === s.idx) ? 'used' : ''}" data-add="${i}">${s.txt}</button>`).join('')}
+      </div>
+      <div class="row-wrap">
+        <button class="btn btn-soft btn-sm" id="btnSbClear">Clear</button>
+        <button class="btn btn-primary btn-sm" style="flex:1;" id="btnSbCheck">Check Sentence</button>
+      </div>
+      <div id="sbFeed" style="margin-top:10px;"></div>
+    `;
+    stage.querySelectorAll('[data-add]').forEach(b => {
+      b.onclick = () => { picked.push(shuffled[parseInt(b.dataset.add, 10)]); draw(); };
+    });
+    stage.querySelectorAll('[data-rm]').forEach(b => {
+      b.onclick = () => { picked.splice(parseInt(b.dataset.rm, 10), 1); draw(); };
+    });
+    document.getElementById('btnSbClear').onclick = () => { picked = []; draw(); };
+    document.getElementById('btnSbCheck').onclick = () => {
+      const built = picked.map(p => p.txt).join('');
+      const target = item.chunks.join('');
+      const ok = built === target;
+      speakJapanese(target, state.speed);
+      document.getElementById('sbFeed').innerHTML = `
+        <div class="row" style="background:${ok ? 'var(--green-soft)' : 'var(--accent-soft)'};padding:10px;border-radius:12px;">
+          <div style="font-size:13px;"><strong>${ok ? '🎉 Natural Japanese order!' : '💡 Correct order:'}</strong><br/>${target}</div>
+          <button class="btn btn-indigo btn-sm" id="btnSbNext">Next →</button>
+        </div>`;
+      document.getElementById('btnSbNext').onclick = () => renderSentenceBuilder(stage);
+    };
+  }
+  draw();
+}
+
+function renderParticleQuiz(stage) {
+  const list = (window.KM_PARTICLE_QUIZ || []).filter(p => isLevelUnlocked(p.level));
+  const q = list[Math.floor(Math.random() * list.length)];
+  const opts = [...q.options].sort(() => Math.random() - 0.5);
+  let answered = false;
+  stage.innerHTML = `
+    <div class="row" style="margin-bottom:8px;"><strong>✏️ Particle & Grammar Fill-in</strong><span class="badge">${q.level}</span></div>
+    <div style="background:var(--surface-2);padding:14px;border-radius:13px;margin-bottom:10px;">
+      <div style="font-size:19px;font-weight:800;line-height:1.5;">${q.sentence}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:5px;">${q.en}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      ${opts.map((o, i) => `<button class="quiz-option" style="margin:0;text-align:center;" data-pi="${i}">${o}</button>`).join('')}
+    </div>
+    <div id="pqFeed"></div>
+  `;
+  stage.querySelectorAll('[data-pi]').forEach(b => {
+    b.onclick = () => {
+      if (answered) return; answered = true;
+      const chosen = opts[parseInt(b.dataset.pi, 10)];
+      const ok = chosen === q.answer;
+      b.classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) stage.querySelector(`[data-pi="${opts.indexOf(q.answer)}"]`)?.classList.add('correct');
+      const fullSent = q.sentence.replace('（　）', q.answer);
+      speakJapanese(fullSent, state.speed);
+      markDailyGoal('grammar');
+      document.getElementById('pqFeed').innerHTML = `
+        <div class="row" style="background:var(--surface-2);padding:10px;border-radius:12px;">
+          <div style="font-size:12.5px;"><strong>${ok ? '✅ Spot on!' : `Answer: 「${q.answer}」`}</strong><br/>${q.hint}</div>
+          <button class="btn btn-primary btn-sm" id="btnPqNext">Next →</button>
+        </div>`;
+      document.getElementById('btnPqNext').onclick = () => renderParticleQuiz(stage);
+    };
+  });
+}
+
+// 4C. Timed Mini-Mock Exam Simulator (JLPT N5 / N4 / N3 / JFT-Basic SSW)
+function renderMockHome(c) {
+  const exams = [
+    { id: 'N5', title: 'JLPT N5 Mini-Mock', desc: '8 timed mixed questions (Vocab + Particles + Listening) • 4 min', mins: 4 },
+    { id: 'N4', title: 'JLPT N4 Mini-Mock', desc: '8 timed mixed questions (Irodori daily life + Grammar + Listening) • 5 min', mins: 5 },
+    { id: 'N3', title: 'JLPT N3 Mini-Mock', desc: '8 timed mixed questions (Workplace Kanji + N3 Grammar + Listening) • 5 min', mins: 5 },
+    { id: 'JFT', title: 'JFT-Basic (SSW A2) Simulator', desc: '8 timed real-life & workplace questions (200/250 pass scale) • 5 min', mins: 5 }
+  ];
+  c.innerHTML = `
+    <div class="card">
+      <strong style="font-size:16px;">📝 Timed JLPT & JFT-Basic Exam Simulator</strong>
+      <p style="font-size:12.5px;color:var(--muted);margin:4px 0 12px;">Practice under real countdown pressure and get an instant weak-area breakdown.</p>
+      ${exams.map(ex => `
+        <div class="toggle-row">
+          <div style="padding-right:8px;">
+            <strong style="font-size:14px;">${ex.title}</strong>
+            <div style="font-size:12px;color:var(--muted);">${ex.desc}</div>
+          </div>
+          <button class="btn btn-indigo btn-sm" onclick="startMockExam('${ex.id}', ${ex.mins})">Start</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function startMockExam(examId, mins) {
+  const c = document.getElementById('practiceContainer');
+  const lvlMatch = examId === 'JFT' ? ['N5', 'N4', 'SSW'] : [examId];
+  const vPool = state.vocab.filter(v => lvlMatch.includes(v.level));
+  const pPool = (window.KM_PARTICLE_QUIZ || []).filter(p => lvlMatch.includes(p.level));
+  const lPool = (window.KM_LISTENING_QUIZ || []).filter(l => lvlMatch.includes(l.level));
+
+  const questions = [];
+  // 3 Vocab
+  vPool.sort(() => Math.random() - 0.5).slice(0, 3).forEach(v => {
+    const dist = state.vocab.filter(x => x.id !== v.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    questions.push({ cat: 'Vocabulary', prompt: `What does 「${v.surface}」 (${v.reading}) mean?`, answer: v.meaning, options: [v.meaning, ...dist.map(d => d.meaning)].sort(() => Math.random() - 0.5) });
+  });
+  // 3 Grammar/Particles
+  pPool.sort(() => Math.random() - 0.5).slice(0, 3).forEach(p => {
+    questions.push({ cat: 'Grammar', prompt: `${p.sentence}\n(${p.en})`, answer: p.answer, options: [...p.options].sort(() => Math.random() - 0.5) });
+  });
+  // 2 Listening
+  lPool.sort(() => Math.random() - 0.5).slice(0, 2).forEach(l => {
+    questions.push({ cat: 'Listening', prompt: `${l.context}: ${l.question}`, audioJp: l.audioJp, answer: l.answer, options: [...l.options].sort(() => Math.random() - 0.5) });
+  });
+
+  let idx = 0, secs = mins * 60;
+  const results = { Vocabulary: [0, 0], Grammar: [0, 0], Listening: [0, 0] };
+
+  function finishMock() {
+    clearInterval(mockTimerHandle);
+    const totalQ = questions.length;
+    const totalOk = Object.values(results).reduce((s, x) => s + x[0], 0);
+    const pct = Math.round((totalOk / Math.max(1, totalQ)) * 100);
+    const jftScore = Math.round((totalOk / Math.max(1, totalQ)) * 250);
+    const passed = examId === 'JFT' ? jftScore >= 200 : pct >= 70;
+    const weakest = Object.entries(results).filter(e => e[1][1] > 0).sort((a, b) => (a[1][0] / a[1][1]) - (b[1][0] / b[1][1]))[0];
+
+    c.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <div style="font-size:38px;">${passed ? '🏆' : '📘'}</div>
+        <strong style="font-size:18px;">${examId === 'JFT' ? `JFT-Basic Score: ${jftScore}/250` : `${examId} Mini-Mock: ${pct}%`}</strong>
+        <div style="margin:6px 0 12px;"><span class="badge ${passed ? 'green' : 'accent'}">${passed ? 'PASS LEVEL REACHED' : 'NEEDS MORE PRACTICE'}</span></div>
+        <div style="text-align:left;background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:12px;font-size:13px;">
+          ${Object.entries(results).map(([k, [ok, tot]]) => `<div class="row" style="margin-bottom:5px;"><strong>${k}</strong><span>${ok}/${tot} correct</span></div>`).join('')}
+          ${weakest ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--gold);font-weight:700;">💡 Priority Focus: Strengthen your ${weakest[0]} skills next!</div>` : ''}
+        </div>
+        <button class="btn btn-primary btn-block" onclick="renderMockHome(document.getElementById('practiceContainer'))">Back to Exam Simulator</button>
+      </div>
+    `;
+  }
+
+  function drawQ() {
+    if (idx >= questions.length) return finishMock();
+    const q = questions[idx];
+    const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+    const ss = String(secs % 60).padStart(2, '0');
+    c.innerHTML = `
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <span class="badge">${q.cat} • Q${idx + 1}/${questions.length}</span>
+          <span class="badge accent" id="mockClock">⏱ ${mm}:${ss}</span>
+        </div>
+        ${q.audioJp ? `<div style="text-align:center;margin-bottom:10px;"><button class="btn btn-indigo btn-sm" id="btnMockAudio">🔊 Play Exam Audio</button></div>` : ''}
+        <div style="font-size:15.5px;font-weight:800;white-space:pre-line;margin-bottom:12px;">${q.prompt}</div>
+        ${q.options.map((o, i) => `<button class="quiz-option" data-mi="${i}">${o}</button>`).join('')}
+      </div>
+    `;
+    if (q.audioJp) {
+      document.getElementById('btnMockAudio').onclick = () => speakJapanese(q.audioJp, 0.9);
+      speakJapanese(q.audioJp, 0.9);
+    }
+    c.querySelectorAll('[data-mi]').forEach(b => {
+      b.onclick = () => {
+        const ok = q.options[parseInt(b.dataset.mi, 10)] === q.answer;
+        results[q.cat][1] += 1;
+        if (ok) results[q.cat][0] += 1;
+        idx++; drawQ();
+      };
+    });
+  }
+
+  clearInterval(mockTimerHandle);
+  mockTimerHandle = setInterval(() => {
+    secs--;
+    const clk = document.getElementById('mockClock');
+    if (clk) clk.textContent = `⏱ ${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+    if (secs <= 0) finishMock();
+  }, 1000);
+  drawQ();
+}
+
+// 4D. Grammar Dojo + Conjugation Trainer
+function renderGrammarDojo(c) {
+  c.innerHTML = `
+    <div class="row-wrap" style="margin-bottom:10px;">
+      <button class="chip ${grammarSubMode === 'library' ? 'active' : ''}" id="btnGLib">📘 Grammar Library (32)</button>
+      <button class="chip ${grammarSubMode === 'conjugate' ? 'active' : ''}" id="btnGConj">⚡ Conjugation Trainer</button>
+    </div>
+    <div id="grammarStage"></div>
+  `;
+  document.getElementById('btnGLib').onclick = () => { grammarSubMode = 'library'; renderGrammarDojo(c); };
+  document.getElementById('btnGConj').onclick = () => { grammarSubMode = 'conjugate'; renderGrammarDojo(c); };
+
+  const st = document.getElementById('grammarStage');
+  if (grammarSubMode === 'library') {
+    const list = (window.KM_GRAMMAR || []).filter(g => grammarLvlFilter === 'ALL' || g.level === grammarLvlFilter);
+    st.innerHTML = `
+      <div class="row-wrap" style="margin-bottom:9px;">
+        ${['ALL', 'N5', 'N4', 'N3'].map(l => `<button class="chip ${grammarLvlFilter === l ? 'active' : ''}" data-gl="${l}">${l}</button>`).join('')}
+      </div>
+      ${list.map(g => `
+        <div class="card" style="padding:12px;margin-bottom:9px;cursor:pointer;" onclick="openGrammarInspector('${g.id}','')">
+          <div class="row" style="margin-bottom:3px;">
+            <strong style="font-size:16px;">${g.pattern}</strong>
+            <span class="badge">${g.level}</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--accent);">${g.meaning}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${g.politeEx}</div>
+        </div>
+      `).join('')}
+    `;
+    st.querySelectorAll('[data-gl]').forEach(b => {
+      b.onclick = () => { grammarLvlFilter = b.dataset.gl; renderGrammarDojo(c); };
+    });
+  } else {
+    renderConjugationDrill(st);
+  }
+}
+
+function renderConjugationDrill(st) {
+  const pool = window.KM_CONJUGATIONS || [];
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  const forms = [
+    { key: 'masu', label: 'Polite (〜ます / です)' },
+    { key: 'nai', label: 'Negative (〜ない)' },
+    { key: 'te', label: 'Te-form (〜て)' },
+    { key: 'tai', label: 'Want to (〜たい)' },
+    { key: 'potential', label: 'Potential (can do)' },
+    { key: 'passive', label: 'Passive (be done)' }
+  ].filter(f => item[f.key] && item[f.key] !== '—');
+  const targetForm = forms[Math.floor(Math.random() * forms.length)];
+  const answer = item[targetForm.key];
+  const dist = pool.filter(x => x.dict !== item.dict && x[targetForm.key] && x[targetForm.key] !== '—')
+    .sort(() => Math.random() - 0.5).slice(0, 3).map(x => x[targetForm.key]);
+  const opts = [...new Set([answer, ...dist])].sort(() => Math.random() - 0.5);
+  let answered = false;
+
+  st.innerHTML = `
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;"><strong>⚡ Verb & Adj Conjugation Drill</strong><span class="badge blue">${item.type}</span></div>
+      <div style="text-align:center;background:var(--surface-2);padding:15px;border-radius:14px;margin-bottom:12px;">
+        <div style="font-size:32px;font-weight:800;">${item.dict}</div>
+        <div style="font-size:13px;color:var(--muted);">${item.reading} • ${item.meaning}</div>
+        <div style="margin-top:8px;"><span class="badge gold">Convert to: ${targetForm.label}</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        ${opts.map((o, i) => `<button class="quiz-option" style="margin:0;text-align:center;" data-ci="${i}">${o}</button>`).join('')}
+      </div>
+      <div id="conjFeed" style="margin-top:10px;"></div>
+    </div>
+  `;
+  st.querySelectorAll('[data-ci]').forEach(b => {
+    b.onclick = () => {
+      if (answered) return; answered = true;
+      const ok = opts[parseInt(b.dataset.ci, 10)] === answer;
+      b.classList.add(ok ? 'correct' : 'wrong');
+      if (!ok) st.querySelector(`[data-ci="${opts.indexOf(answer)}"]`)?.classList.add('correct');
+      speakJapanese(answer, 0.85);
+      markDailyGoal('grammar');
+      document.getElementById('conjFeed').innerHTML = `
+        <div class="row" style="background:var(--surface-2);padding:10px;border-radius:12px;">
+          <div style="font-size:12.5px;"><strong>${ok ? '✅ Nailed it!' : `Correct: ${answer}`}</strong></div>
+          <button class="btn btn-primary btn-sm" id="btnConjNext">Next →</button>
+        </div>`;
+      document.getElementById('btnConjNext').onclick = () => renderConjugationDrill(st);
+    };
+  });
+}
+
+// 4E. Interactive Kana Studio (Zero-to-Hero)
+function renderKanaStudio(c) {
+  const k = window.KM_KANA || {};
+  c.innerHTML = `
+    <div class="row-wrap" style="margin-bottom:10px;">
+      <button class="chip ${kanaScript === 'hiragana' ? 'active' : ''}" data-ks="hiragana">あ Hiragana</button>
+      <button class="chip ${kanaScript === 'katakana' ? 'active' : ''}" data-ks="katakana">ア Katakana</button>
+      <button class="chip accent ${kanaScript === 'quiz' ? 'active' : ''}" data-ks="quiz">🎯 Kana Drill</button>
+    </div>
+    <div id="kanaStage"></div>
+  `;
+  c.querySelectorAll('[data-ks]').forEach(b => {
+    b.onclick = () => { kanaScript = b.dataset.ks; renderKanaStudio(c); };
+  });
+  const st = document.getElementById('kanaStage');
+  if (kanaScript === 'quiz') {
+    const all = [...(k.hiragana_basic || []), ...(k.katakana_basic || [])].filter(x => x[0]);
+    const target = all[Math.floor(Math.random() * all.length)];
+    const dist = all.filter(x => x[1] !== target[1]).sort(() => Math.random() - 0.5).slice(0, 3);
+    const opts = [target, ...dist].sort(() => Math.random() - 0.5);
+    let answered = false;
+    st.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <div style="font-size:56px;font-weight:800;margin:8px 0;">${target[0]}</div>
+        <button class="mini-pill" id="btnKSay" style="margin-bottom:14px;">🔊 Hear Sound</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          ${opts.map((o, i) => `<button class="quiz-option" style="margin:0;text-align:center;" data-ki="${i}">${o[1]}</button>`).join('')}
+        </div>
+        <div id="kFeed" style="margin-top:10px;"></div>
+      </div>
+    `;
+    document.getElementById('btnKSay').onclick = () => speakJapanese(target[0], 0.85);
+    st.querySelectorAll('[data-ki]').forEach(b => {
+      b.onclick = () => {
+        if (answered) return; answered = true;
+        const ok = opts[parseInt(b.dataset.ki, 10)][1] === target[1];
+        b.classList.add(ok ? 'correct' : 'wrong');
+        if (!ok) st.querySelector(`[data-ki="${opts.findIndex(o => o[1] === target[1])}"]`)?.classList.add('correct');
+        speakJapanese(target[0], 0.85); markDailyGoal('grammar');
+        document.getElementById('kFeed').innerHTML = `<button class="btn btn-primary btn-sm" id="btnKNext">Next Character →</button>`;
+        document.getElementById('btnKNext').onclick = () => renderKanaStudio(c);
+      };
+    });
+    return;
+  }
+
+  const basic = kanaScript === 'hiragana' ? k.hiragana_basic : k.katakana_basic;
+  const dakuten = kanaScript === 'hiragana' ? k.hiragana_dakuten : k.katakana_dakuten;
+  const drawGrid = arr => `<div class="kana-grid">${(arr || []).map(([ch, rom]) =>
+    ch ? `<button class="kana-cell" onclick="speakJapanese('${ch}', 0.85)"><div class="kana-char">${ch}</div><div class="kana-rom">${rom}</div></button>`
+       : `<div class="kana-cell empty"></div>`
+  ).join('')}</div>`;
+  st.innerHTML = `
+    <div class="card">
+      <strong style="font-size:14px;">Basic 46 Characters (Tap any character to hear!)</strong>
+      ${drawGrid(basic)}
+    </div>
+    <div class="card">
+      <strong style="font-size:14px;">Dakuten & Combination Sounds (が / きゃ)</strong>
+      ${drawGrid(dakuten)}
+    </div>
+  `;
+}
+
+/* ==================== 5. LIBRARY (WORD BANK, SSW & PACKS, ANALYTICS) ==================== */
+let librarySub = 'bank'; // 'bank' | 'ssw' | 'analytics'
+let bankFilter = 'ALL';
+let bankQuery = '';
+
+function renderLibrary() {
+  document.querySelectorAll('#librarySubtabs .subtab').forEach(b => b.classList.toggle('active', b.dataset.lsub === librarySub));
+  const c = document.getElementById('libraryContainer');
+  if (librarySub === 'bank') renderWordBank(c);
+  else if (librarySub === 'ssw') renderSswAndPacks(c);
+  else renderAnalytics(c);
+}
+
+function renderWordBank(c) {
+  const filters = ['ALL', 'Foundations', 'N5', 'N4', 'N3', 'SSW', 'Due', 'Mastered'];
+  const filtered = state.vocab.filter(v => {
+    if (bankFilter === 'Mastered' && !isMastered(v)) return false;
+    else if (bankFilter === 'Due' && !isDue(v)) return false;
+    else if (!['ALL', 'Mastered', 'Due'].includes(bankFilter) && v.level !== bankFilter) return false;
+    if (bankQuery) {
+      const hay = `${v.surface} ${v.reading} ${v.romaji} ${v.meaning} ${v.radicals || ''}`.toLowerCase();
+      if (!hay.includes(bankQuery.toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="row" style="margin-bottom:9px;">
+        <strong style="font-size:15.5px;">Kanji & Word Bank (${state.vocab.length})</strong>
+        <button class="btn btn-primary btn-sm" id="btnAddWord">+ Add</button>
+      </div>
+      <input class="input" id="bankSearch" value="${bankQuery}" placeholder="Search kanji, kana, meaning, or radical..." style="margin-bottom:8px;" />
+      <div class="scroll-x" style="margin-bottom:8px;">
+        ${filters.map(f => `<button class="chip ${bankFilter === f ? 'active' : ''}" data-bf="${f}">${f}</button>`).join('')}
+      </div>
+      <div>
+        ${filtered.slice(0, 80).map(v => `
+          <div class="word-row" style="cursor:pointer;" onclick="openWordInspector('${v.id}','${v.surface}','${v.reading}')">
+            <div>
+              <div style="font-size:16.5px;font-weight:800;">${v.surface} <span style="font-size:12px;color:var(--muted);font-weight:600;">${v.reading}</span></div>
+              <div style="font-size:13px;color:var(--muted);">${v.meaning}</div>
+              <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;">
+                <span class="badge">${v.level}</span>
+                <span class="badge ${isMastered(v) ? 'green' : 'gold'}">${SRS_LABELS[v.srsStage || 0]}</span>
+              </div>
+            </div>
+            <button class="icon-btn" onclick="event.stopPropagation();speakJapanese('${v.surface.replace(/'/g, '')}', 0.85)">🔊</button>
+          </div>
+        `).join('') || '<p style="text-align:center;color:var(--muted);font-size:13px;">No matching words found.</p>'}
+      </div>
+    </div>
+  `;
+  document.getElementById('btnAddWord').onclick = openAddWordModal;
+  const si = document.getElementById('bankSearch');
+  si.oninput = (e) => { bankQuery = e.target.value; renderWordBank(c); const el = document.getElementById('bankSearch'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+  c.querySelectorAll('[data-bf]').forEach(b => { b.onclick = () => { bankFilter = b.dataset.bf; renderWordBank(c); }; });
+}
+
+function renderSswAndPacks(c) {
+  const packs = Object.values(window.KM_SSW_PACKS || {});
+  c.innerHTML = `
+    <div class="card">
+      <div class="row" style="margin-bottom:6px;">
+        <strong style="font-size:16px;">Modular SSW Career Packs</strong>
+        <span class="badge gold">特定技能 Plug & Play</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">Load industry-specific vocabulary, stories, and listening drills directly into the core engine.</p>
+      ${packs.map(p => {
+        const active = state.enabledModules.includes(p.id);
+        return `
+          <div class="toggle-row">
+            <div style="padding-right:8px;">
+              <strong style="font-size:13.5px;">${p.badge} ${p.name}</strong>
+              <div style="font-size:12px;color:var(--muted);">${p.desc} (${p.vocab.length} terms, ${p.stories.length} stories)</div>
+            </div>
+            <button class="btn ${active ? 'btn-soft' : 'btn-indigo'} btn-sm" onclick="toggleSswPack('${p.id}')">${active ? 'Loaded ✓' : '+ Load'}</button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <strong style="font-size:15.5px;display:block;margin-bottom:4px;">Community Content Pack Importer</strong>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">Import or export custom JSON story & vocabulary packs to share with classmates or teachers.</p>
+      <div class="row-wrap">
+        <button class="btn btn-indigo btn-sm" id="btnOpenImportPack">📥 Import JSON Pack</button>
+        <button class="btn btn-soft btn-sm" id="btnExportPack">📤 Export Custom Pack</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('btnOpenImportPack').onclick = openImportPackModal;
+  document.getElementById('btnExportPack').onclick = () => {
+    const pack = { vocab: state.vocab.filter(v => v.module === 'custom'), stories: state.stories.filter(s => s.module === 'custom') };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' }));
+    a.download = 'kotobamichi-custom-pack.json'; a.click();
+    showToast('Custom pack exported!');
+  };
+}
+
+function toggleSswPack(packId) {
+  const pack = (window.KM_SSW_PACKS || {})[packId];
+  if (!pack) return;
+  const idx = state.enabledModules.indexOf(packId);
+  if (idx >= 0) {
+    state.enabledModules.splice(idx, 1);
+    state.vocab = state.vocab.filter(v => v.module !== packId);
+    state.stories = state.stories.filter(s => s.module !== packId);
+    if (state.currentLevel === 'SSW' && state.enabledModules.length === 0) state.currentLevel = 'Foundations';
+    showToast(`Unloaded ${pack.name}`);
+  } else {
+    state.enabledModules.push(packId);
+    pack.vocab.forEach(v => { if (!state.vocab.some(x => x.id === v.id)) state.vocab.push({ ...clone(v), srsStage: 0, nextReview: 0 }); });
+    pack.stories.forEach(s => { if (!state.stories.some(x => x.id === s.id)) state.stories.push(clone(s)); });
+    showToast(`Loaded ${pack.name}! Ready in Read, Practice & Bank.`);
+  }
+  saveState(); updateBadges(); renderLibrary();
+}
+
+function renderAnalytics(c) {
+  const mastered = state.vocab.filter(isMastered).length;
+  const due = getDueVocab().length;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    days.push({ lbl: d.toLocaleDateString('en', { weekday: 'short' }), mins: state.stats.minutesByDay[d.toISOString().slice(0, 10)] || 0 });
+  }
+  const maxM = Math.max(10, ...days.map(x => x.mins));
+
+  c.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-tile"><div class="stat-val">${mastered}/${state.vocab.length}</div><div class="stat-lbl">Words / Kanji Mastered</div></div>
+      <div class="stat-tile"><div class="stat-val">${due}</div><div class="stat-lbl">SRS Cards Due Now</div></div>
+      <div class="stat-tile"><div class="stat-val">${state.stats.heard || 0}</div><div class="stat-lbl">Audio Clips Heard</div></div>
+      <div class="stat-tile"><div class="stat-val">${state.stats.reviewsDone || 0}</div><div class="stat-lbl">Total SRS Reviews</div></div>
+    </div>
+    <div class="card">
+      <strong style="font-size:14.5px;">7-Day Study Minutes</strong>
+      <div class="bar-chart">
+        ${days.map(d => `<div class="bar-col"><span style="font-size:10px;color:var(--muted);font-weight:700;">${d.mins}m</span><div class="bar-fill" style="height:${Math.max(8, Math.round((d.mins / maxM) * 76))}px;"></div><span class="bar-lbl">${d.lbl}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <strong style="font-size:14.5px;display:block;margin-bottom:10px;">JLPT Readiness Breakdown</strong>
+      ${getAvailableLevels().map(l => {
+        const st = getLevelStats(l.id);
+        return `<div style="margin-bottom:10px;"><div class="row" style="font-size:12.5px;font-weight:700;margin-bottom:4px;"><span>${l.label}</span><span>${st.mastered} mastered • ${st.learning} learning • ${st.total} total</span></div><div class="prog-track"><div class="prog-fill ${st.pct === 100 ? 'green' : ''}" style="width:${st.pct}%"></div></div></div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ==================== CUSTOM FORMS (AI STORY, ADD STORY, ADD WORD, IMPORT PACK) ==================== */
+function openAiStoryModal() {
+  const unm = state.vocab.filter(v => v.level === state.currentLevel && !isMastered(v));
+  const targets = (unm.length ? unm : state.vocab.filter(v => v.level === state.currentLevel)).slice(0, 4);
+  document.getElementById('formSheetContent').innerHTML = `
+    <div class="row" style="margin-bottom:10px;"><strong style="font-size:16px;">✨ AI Adaptive Story Generator</strong><button class="mini-pill" onclick="closeModal('formSheet')">✕</button></div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">Weaves your unmastered <strong>${state.currentLevel}</strong> words (<strong>${targets.map(t => t.surface).join(', ')}</strong>) into a natural episode.</p>
+    <div class="field"><label>Theme / Situation</label><input class="input" id="aiStoryTheme" placeholder="e.g., Rainy evening in Osaka, buying train tickets..." /></div>
+    <button class="btn btn-primary btn-block" id="btnRunAiStory">Generate Story</button>
+  `;
+  openModal('formSheet');
+  document.getElementById('btnRunAiStory').onclick = async () => {
+    const theme = document.getElementById('aiStoryTheme').value.trim() || 'Everyday life in Japan';
+    const btn = document.getElementById('btnRunAiStory'); btn.textContent = 'Generating...'; btn.disabled = true;
+    let st = null;
+    if (state.apiKey) {
+      try {
+        const prompt = `Write a short 3-sentence ${state.currentLevel} Japanese story about "${theme}" using: ${targets.map(t => `${t.id}:${t.surface}(${t.reading})=${t.meaning}`).join('; ')}.
+Return ONLY valid JSON: {"titleJp":"...","titleEn":"...","cultureNote":"1 short cultural tip","sentences":[{"en":"English","tokens":[{"t":"surface","r":"reading_if_kanji","v":"matching_id_or_empty"}]}]}`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+        });
+        const data = await res.json();
+        st = JSON.parse(data.candidates[0].content.parts[0].text);
+      } catch {}
+    }
+    if (!st) {
+      const w0 = targets[0] || state.vocab[0], w1 = targets[1] || state.vocab[1];
+      st = {
+        titleJp: `${w0.surface}のストーリー`, titleEn: `${theme} (${w0.meaning})`,
+        cultureNote: 'Shadow reading short custom stories aloud locks vocabulary into spoken memory.',
+        sentences: [
+          { en: `Today I used "${w0.meaning}" in a real Japanese conversation.`, tokens: [{ t: '今日', r: 'きょう', v: 'v_kyou' }, { t: '、' }, { t: w0.surface, r: w0.reading !== w0.surface ? w0.reading : undefined, v: w0.id }, { t: 'をつかいました。' }] },
+          { en: `Then I connected it with "${w1.meaning}" and practiced speaking aloud.`, tokens: [{ t: 'つぎに' }, { t: w1.surface, r: w1.reading !== w1.surface ? w1.reading : undefined, v: w1.id }, { t: 'もこえにだしてれんしゅうしました。' }] }
+        ]
+      };
+    }
+    st.id = 'st_ai_' + Date.now(); st.level = state.currentLevel; st.series = 'AI Custom Story'; st.ep = 'AI'; st.module = 'custom';
+    state.stories.push(st); state.currentStoryId = st.id;
+    saveState(); closeModal('formSheet'); renderReader(); showToast('Adaptive story generated!');
+  };
+}
+
+function openAddStoryModal() {
+  document.getElementById('formSheetContent').innerHTML = `
+    <div class="row" style="margin-bottom:10px;"><strong style="font-size:16px;">+ Add Custom Story</strong><button class="mini-pill" onclick="closeModal('formSheet')">✕</button></div>
+    <div class="field"><label>Japanese Title</label><input class="input" id="csTitleJp" placeholder="例: わたしのしゅうまつ" /></div>
+    <div class="field"><label>English Title</label><input class="input" id="csTitleEn" placeholder="e.g., My Weekend" /></div>
+    <div class="field"><label>Japanese Sentence</label><textarea class="input" id="csJp" rows="2" placeholder="毎日十五分、日本語を勉強します。"></textarea></div>
+    <div class="field"><label>English Meaning</label><input class="input" id="csEn" placeholder="I study Japanese for 15 minutes every day." /></div>
+    <button class="btn btn-primary btn-block" id="btnSaveCustomStory">Save Story</button>
+  `;
+  openModal('formSheet');
+  document.getElementById('btnSaveCustomStory').onclick = () => {
+    const jp = document.getElementById('csJp').value.trim(); if (!jp) return showToast('Enter a Japanese sentence');
+    const st = { id: 'st_u_' + Date.now(), level: state.currentLevel, series: 'My Stories', ep: 'Custom', module: 'custom', titleJp: document.getElementById('csTitleJp').value.trim() || 'マイストーリー', titleEn: document.getElementById('csTitleEn').value.trim() || 'My Story', sentences: [{ en: document.getElementById('csEn').value.trim() || '', tokens: [{ t: jp }] }] };
+    state.stories.push(st); state.currentStoryId = st.id; saveState(); closeModal('formSheet'); renderReader(); showToast('Story saved!');
+  };
+}
+
+function openAddWordModal() {
+  document.getElementById('formSheetContent').innerHTML = `
+    <div class="row" style="margin-bottom:10px;"><strong style="font-size:16px;">+ Add Kanji / Word</strong><button class="mini-pill" onclick="closeModal('formSheet')">✕</button></div>
+    <div class="field"><label>Kanji / Kana</label><input class="input" id="cwSurf" placeholder="例: 勉強" /></div>
+    <div class="field"><label>Reading</label><input class="input" id="cwRead" placeholder="例: べんきょう" /></div>
+    <div class="field"><label>Meaning</label><input class="input" id="cwMean" placeholder="e.g., study" /></div>
+    <div class="field"><label>Mnemonic / Radical Note (optional)</label><input class="input" id="cwMnem" placeholder="e.g., Exerting strength to learn" /></div>
+    <div class="field"><label>Level</label><select id="cwLvl"><option>Foundations</option><option>N5</option><option>N4</option><option>N3</option><option>SSW</option></select></div>
+    <button class="btn btn-primary btn-block" id="btnSaveWord">Add to Word Bank</button>
+  `;
+  openModal('formSheet');
+  document.getElementById('btnSaveWord').onclick = () => {
+    const surface = document.getElementById('cwSurf').value.trim(), meaning = document.getElementById('cwMean').value.trim();
+    if (!surface || !meaning) return showToast('Enter word and meaning');
+    state.vocab.unshift({ id: 'v_c_' + Date.now(), surface, reading: document.getElementById('cwRead').value.trim() || surface, romaji: '', meaning, mnemonic: document.getElementById('cwMnem').value.trim(), level: document.getElementById('cwLvl').value, module: 'custom', srsStage: 0, nextReview: 0 });
+    saveState(); updateBadges(); closeModal('formSheet'); renderLibrary(); showToast(`Added 「${surface}」!`);
+  };
+}
+
+function openImportPackModal() {
+  document.getElementById('formSheetContent').innerHTML = `
+    <div class="row" style="margin-bottom:10px;"><strong style="font-size:16px;">📥 Import Community JSON Pack</strong><button class="mini-pill" onclick="closeModal('formSheet')">✕</button></div>
+    <div class="field"><label>Paste JSON (with "vocab" and/or "stories" arrays)</label><textarea class="input" id="packJsonInput" rows="6" placeholder='{"vocab":[{"surface":"桜","reading":"さくら","meaning":"cherry blossom","level":"N4"}]}'></textarea></div>
+    <button class="btn btn-primary btn-block" id="btnDoImportPack">Import Pack</button>
+  `;
+  openModal('formSheet');
+  document.getElementById('btnDoImportPack').onclick = () => {
+    try {
+      const p = JSON.parse(document.getElementById('packJsonInput').value);
+      let addedV = 0, addedS = 0;
+      (p.vocab || []).forEach(v => {
+        if (v.surface && v.meaning) {
+          state.vocab.unshift({ id: v.id || 'v_imp_' + Date.now() + Math.random(), surface: v.surface, reading: v.reading || v.surface, romaji: v.romaji || '', meaning: v.meaning, level: v.level || 'N5', radicals: v.radicals || '', mnemonic: v.mnemonic || '', module: 'custom', srsStage: 0, nextReview: 0 });
+          addedV++;
+        }
+      });
+      (p.stories || []).forEach(s => {
+        if (s.titleJp && s.sentences) { state.stories.push({ ...s, id: s.id || 'st_imp_' + Date.now() + Math.random(), module: 'custom' }); addedS++; }
+      });
+      saveState(); updateBadges(); closeModal('formSheet'); renderLibrary();
+      showToast(`Imported ${addedV} words & ${addedS} stories!`);
+    } catch { showToast('Invalid JSON format — please check syntax'); }
+  };
+}
+
+/* ==================== NAVIGATION, SETTINGS & PWA ==================== */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('btnTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+}
+
+function switchTab(tab) {
+  stopAllSpeech();
+  if (tab !== 'talk') stopVoiceSession();
+  clearInterval(mockTimerHandle);
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'home') renderHome();
+  if (tab === 'read') renderReader();
+  if (tab === 'talk') initTalkView();
+  if (tab === 'practice') renderPractice();
+  if (tab === 'library') renderLibrary();
+}
+
+document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+document.querySelectorAll('#practiceSubtabs .subtab').forEach(b => b.onclick = () => { practiceSub = b.dataset.psub; renderPractice(); });
+document.querySelectorAll('#librarySubtabs .subtab').forEach(b => b.onclick = () => { librarySub = b.dataset.lsub; renderLibrary(); });
+document.querySelectorAll('.backdrop').forEach(b => { b.onclick = e => { if (e.target === b) b.classList.remove('open'); }; });
+
+document.getElementById('btnTheme').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); };
+document.getElementById('btnFuriMode').onclick = () => {
+  state.furiMode = state.furiMode === 'all' ? 'smart' : (state.furiMode === 'smart' ? 'tap' : 'all');
+  saveState(); renderReader();
+  showToast(state.furiMode === 'smart' ? 'Smart Furigana: hides readings on Mastered words!' : (state.furiMode === 'tap' ? 'Tap-to-Reveal mode active' : 'Showing all Furigana'));
+};
+document.getElementById('btnToggleEn').onclick = () => { state.showEnglish = !state.showEnglish; saveState(); renderReader(); };
+document.getElementById('btnFontSize').onclick = () => { state.fontSize = state.fontSize === 'sm' ? 'md' : (state.fontSize === 'md' ? 'lg' : 'sm'); saveState(); renderReader(); };
+document.getElementById('btnToggleShadow').onclick = () => { state.shadowMode = !state.shadowMode; saveState(); renderReader(); };
+document.getElementById('btnShadowGap').onclick = () => { state.shadowGap = !state.shadowGap; saveState(); renderReader(); };
+document.getElementById('btnBlindScript').onclick = () => { state.blindScript = !state.blindScript; saveState(); renderReader(); };
+document.getElementById('speedSelect').onchange = e => { state.speed = parseFloat(e.target.value); saveState(); };
+document.getElementById('btnPlayStory').onclick = playFullStory;
+document.getElementById('btnAiStory').onclick = openAiStoryModal;
+document.getElementById('btnAddStory').onclick = openAddStoryModal;
+
+// Talk bindings
+document.querySelectorAll('.voice-mode-btn').forEach(b => {
+  b.onclick = () => {
+    stopVoiceSession(); voiceMode = b.dataset.vmode;
+    document.querySelectorAll('.voice-mode-btn').forEach(x => x.classList.toggle('active', x === b));
+    initTalkView();
+    setOrbVisual('idle', voiceMode === 'live' ? 'Tap to Start Live Japanese Call' : 'Tap Microphone to Speak Japanese',
+      voiceMode === 'live' ? 'Full-duplex real-time audio via Gemini Live 1' : 'Real-time speech + instant grammar correction');
+  };
+});
+document.getElementById('btnVoiceOrb').onclick = () => {
+  if (voiceMode === 'live') { isLiveConnected ? stopVoiceSession() : startGeminiLiveSession(); }
+  else { isListening ? stopVoiceSession() : startHandsFreeRecognition(); }
+};
+document.getElementById('btnSendTalk').onclick = () => {
+  const inp = document.getElementById('talkInput'); const t = inp.value.trim(); if (!t) return; inp.value = ''; handleUserUtterance(t);
+};
+document.getElementById('talkInput').onkeydown = e => { if (e.key === 'Enter') document.getElementById('btnSendTalk').click(); };
+document.getElementById('btnResetTalk').onclick = () => { stopVoiceSession(); chatHistory = []; initTalkView(); };
+document.getElementById('btnTalkFuri').onclick = () => { state.talkShowFuri = !state.talkShowFuri; saveState(); initTalkView(); };
+document.getElementById('btnTalkEn').onclick = () => { state.talkShowEn = !state.talkShowEn; saveState(); initTalkView(); };
+
+// Settings
+function openSettingsModal() {
+  refreshBrowserVoices();
+  document.getElementById('setVoiceEngine').value = state.voiceEngine;
+  document.getElementById('setStudioVoice').value = state.studioVoice;
+  document.getElementById('setApiKey').value = state.apiKey || '';
+  document.getElementById('setDemoUnlock').checked = !!state.demoUnlock;
+  toggleVoiceFields(); openModal('settingsSheet');
+}
+function toggleVoiceFields() {
+  const eng = document.getElementById('setVoiceEngine').value;
+  document.getElementById('browserVoiceWrap').style.display = eng === 'browser' ? 'block' : 'none';
+  document.getElementById('geminiVoiceWrap').style.display = eng === 'gemini' ? 'block' : 'none';
+}
+document.getElementById('btnSettings').onclick = openSettingsModal;
+document.getElementById('setVoiceEngine').onchange = toggleVoiceFields;
+document.getElementById('btnSaveSettings').onclick = () => {
+  state.voiceEngine = document.getElementById('setVoiceEngine').value;
+  state.browserVoiceURI = document.getElementById('setBrowserVoice').value;
+  state.studioVoice = document.getElementById('setStudioVoice').value;
+  state.apiKey = document.getElementById('setApiKey').value.trim();
+  state.demoUnlock = document.getElementById('setDemoUnlock').checked;
+  saveState(); updateVoiceBadge(); updateBadges(); closeModal('settingsSheet');
+  renderHome(); renderReader();
+  showToast('Settings saved!');
+};
+document.getElementById('btnTestVoice').onclick = () => {
+  state.voiceEngine = document.getElementById('setVoiceEngine').value;
+  state.browserVoiceURI = document.getElementById('setBrowserVoice').value;
+  state.studioVoice = document.getElementById('setStudioVoice').value;
+  state.apiKey = document.getElementById('setApiKey').value.trim();
+  speakJapanese('こんにちは！ことばみちバージョン３へようこそ。毎日いっしょに練習しましょう。', state.speed);
+};
+document.getElementById('btnExportData').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = 'kotobamichi-v3-backup.json'; a.click(); showToast('Full backup JSON downloaded!');
+};
+document.getElementById('btnResetProgress').onclick = () => {
+  if (confirm('Reset all mastery progress and custom entries?')) {
+    localStorage.removeItem(STORAGE_KEY); state = defaultState(); saveState();
+    closeModal('settingsSheet'); updateBadges(); renderHome(); renderReader(); showToast('Progress reset');
+  }
+};
+
+// PWA Install & Service Worker
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredInstallPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('btnInstallApp').onclick = async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null; document.getElementById('installBanner').classList.remove('show');
+};
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
+
+// Initial Boot
+updateDailyStreak(); applyTheme(); updateVoiceBadge(); updateBadges(); renderHome();
+if (location.hash === '#read') switchTab('read');
+else if (location.hash === '#talk') switchTab('talk');
+else if (location.hash === '#practice') switchTab('practice');
+else if (location.hash === '#library') switchTab('library');
+</script>
+</body>
+</html>

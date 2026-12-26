@@ -1,0 +1,11 @@
+{
+  "appId": "com.kotobamichi.japanese",
+  "appName": "KotobaMichi",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
