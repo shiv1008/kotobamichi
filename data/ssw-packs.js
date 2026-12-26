@@ -1,4 +1,3 @@
-// KotobaMichi v3 — Modular SSW Industry Packs & 10 Real-Life Voice Scenarios
 window.KM_SSW_PACKS = {
   "ssw_hospitality": {
     "id": "ssw_hospitality",
@@ -1051,6 +1050,87 @@ window.KM_SCENARIOS = [
       {
         "jp": "作業後に整理整頓を行います。",
         "en": "I will do 5S tidying after the shift."
+      }
+    ]
+  },
+  {
+    "id": "n2_interview",
+    "label": "💼 N2 Interview",
+    "level": "N2",
+    "title": "💼 Japanese Job Interview (JLPT N2)",
+    "system": "You are a polite, sharp Japanese HR hiring manager interviewing a JLPT N2 candidate. Ask about strengths, teamwork, and motivation using formal business Japanese. Evaluate Keigo and clarity.",
+    "opener": {
+      "jp": "本日はお忙しい中お越しいただきありがとうございます。まず、これまでのご経験と志望動機をお聞かせいただけますでしょうか。",
+      "furi": "ほんじつ は おいそがしい なか おこしいただき ありがとうございます。",
+      "en": "Thank you for coming today despite your busy schedule. First, could you share your past experience and motivation?",
+      "tip": "Use Kenjougo: 「〜と申します。これまで〜に携わってまいりました。」"
+    },
+    "chips": [
+      {
+        "jp": "本日は貴重なお時間をいただき感謝申し上げます。",
+        "en": "Thank you for your valuable time today."
+      },
+      {
+        "jp": "現場の改善を通じて効率を高めた経験がございます。",
+        "en": "I have experience boosting efficiency through improvement."
+      },
+      {
+        "jp": "御社の技術力に強く惹かれ、応募いたしました。",
+        "en": "I was strongly drawn to your company's tech strength."
+      }
+    ]
+  },
+  {
+    "id": "bjt_keigo",
+    "label": "📞 BJT Keigo Call",
+    "level": "N2",
+    "title": "📞 BJT Client Schedule & Apology Call",
+    "system": "You are a demanding yet fair Japanese client calling because a delivery schedule needs adjustment. Practice BJT J1/J1+ cushion phrases and proper Sonkeigo/Kenjougo.",
+    "opener": {
+      "jp": "お世話になっております、株式会社サクラの鈴木です。来週火曜日の納品の件ですが、少し前倒ししていただくことは可能でしょうか。",
+      "furi": "おせわになっております、 かぶしきがいしゃ サクラ の すずき です。",
+      "en": "Thank you for your continued business; this is Suzuki from Sakura Corp. Could we move Tuesday's delivery slightly earlier?",
+      "tip": "Use cushion phrase: 「恐れ入りますが、確認の上、折り返しご連絡いたします。」"
+    },
+    "chips": [
+      {
+        "jp": "いつも大変お世話になっております。",
+        "en": "Thank you very much for your continued support."
+      },
+      {
+        "jp": "恐れ入りますが、担当者に確認の上、折り返しご連絡いたします。",
+        "en": "I'm sorry to trouble you; I will check and call back."
+      },
+      {
+        "jp": "あいにく月曜日の対応はいたしかねます。",
+        "en": "Unfortunately, we cannot accommodate Monday."
+      }
+    ]
+  },
+  {
+    "id": "n1_debate",
+    "label": "⚖️ N1 Debate",
+    "level": "N1",
+    "title": "⚖️ AI & Society Debate (JLPT N1 / EJU)",
+    "system": "You are a sharp Japanese university professor discussing AI replacing human jobs at JLPT N1 / C1 level. Challenge logic respectfully and check nuance and formal connectors.",
+    "opener": {
+      "jp": "生成AIの普及により、従来の仕事の多くが代替されると言われています。この変化は社会にとって恩恵が大きいとお考えですか、それとも懸念の方が大きいでしょうか。",
+      "furi": "せいせいAI の ふきゅう により、 じゅうらい の しごと の おおく が だいたい される と いわれています。",
+      "en": "With generative AI spreading, many conventional jobs are said to be replaceable. Do you see greater benefit or greater concern?",
+      "tip": "Use N1 framing: 「〜という側面がある一方で、〜は不可欠だと考えます。」"
+    },
+    "chips": [
+      {
+        "jp": "効率化の恩恵は大きい一方で、雇用の格差拡大も懸念されます。",
+        "en": "While efficiency gains are huge, job gaps are concerning."
+      },
+      {
+        "jp": "人間の創造性や誠実な対話はAIでは代替できないと考えます。",
+        "en": "Human creativity and sincere dialogue cannot be replaced."
+      },
+      {
+        "jp": "新たなルール策定と人材育成が急務ではないでしょうか。",
+        "en": "Aren't new rules and talent development urgent?"
       }
     ]
   }

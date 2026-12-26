@@ -1,7 +1,7 @@
 {
   "name": "kotobamichi-app",
-  "version": "3.0.0",
-  "description": "KotobaMichi v3 - Advanced Mobile-first Japanese Learning App (Zero to JLPT N3 + SSW) with Smart Furigana, Shadowing, Kanji Radicals, Grammar Dojo, Timed SRS & Real-Time Voice Tutor",
+  "version": "4.0.0",
+  "description": "KotobaMichi v4 \u2014 Ultimate Japanese Fluency & All-Exam Master Studio",
   "private": true,
   "scripts": {
     "sync": "npx cap sync"

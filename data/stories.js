@@ -1,4 +1,3 @@
-// KotobaMichi v3 — 16 Episodic Stories (Foundations -> JLPT N3) with Inline Grammar Notes
 window.KM_STORIES = [
   {
     "id": "st_f_1",
@@ -2188,5 +2187,935 @@ window.KM_STORIES = [
       }
     ],
     "module": "core"
+  },
+  {
+    "id": "st_n2_1",
+    "level": "N2",
+    "series": "N2 Business & Society",
+    "ep": "Ep 1",
+    "module": "core",
+    "titleJp": "新システム導入の舞台裏",
+    "titleEn": "Behind a New System Rollout",
+    "cultureNote": "Japanese companies build consensus before big decisions through Nemawashi (根回し) and Ringi (稟議) approval workflows.",
+    "sentences": [
+      {
+        "en": "On introducing the new AI system, our department analyzed operational efficiency and existing challenges.",
+        "tokens": [
+          {
+            "t": "新AIシステムの"
+          },
+          {
+            "t": "導入",
+            "r": "どうにゅう",
+            "v": "v_n2_dounyuu"
+          },
+          {
+            "t": "にあたり",
+            "g": "g_n2_ni_atatte"
+          },
+          {
+            "t": "、私たちの部署は"
+          },
+          {
+            "t": "業務",
+            "r": "ぎょうむ",
+            "v": "v_n2_gyoumu"
+          },
+          {
+            "t": "の"
+          },
+          {
+            "t": "効率",
+            "r": "こうりつ",
+            "v": "v_n2_kouritsu"
+          },
+          {
+            "t": "と"
+          },
+          {
+            "t": "課題",
+            "r": "かだい",
+            "v": "v_n2_kadai"
+          },
+          {
+            "t": "を"
+          },
+          {
+            "t": "分析",
+            "r": "ぶんせき",
+            "v": "v_n2_bunseki"
+          },
+          {
+            "t": "した。"
+          }
+        ]
+      },
+      {
+        "en": "Amid debate surrounding the budget, we carefully examined the plan and obtained approval.",
+        "tokens": [
+          {
+            "t": "限られた"
+          },
+          {
+            "t": "予算",
+            "r": "よさん",
+            "v": "v_n2_yosan"
+          },
+          {
+            "t": "をめぐって",
+            "g": "g_n2_wo_megutte"
+          },
+          {
+            "t": "議論が続いたが、"
+          },
+          {
+            "t": "検討",
+            "r": "けんとう",
+            "v": "v_n2_kento"
+          },
+          {
+            "t": "を重ねた"
+          },
+          {
+            "t": "上で",
+            "g": "g_n2_ue_de"
+          },
+          {
+            "t": "、部長の"
+          },
+          {
+            "t": "承認",
+            "r": "しょうにん",
+            "v": "v_n2_shounin"
+          },
+          {
+            "t": "を得た。"
+          }
+        ]
+      },
+      {
+        "en": "We clarified roles and shared weekly progress with all stakeholders.",
+        "tokens": [
+          {
+            "t": "役割を"
+          },
+          {
+            "t": "明確",
+            "r": "めいかく",
+            "v": "v_n2_hakkiri"
+          },
+          {
+            "t": "にし、"
+          },
+          {
+            "t": "関係者",
+            "r": "かんけいしゃ",
+            "v": "v_n2_kankei_sha"
+          },
+          {
+            "t": "と毎週の"
+          },
+          {
+            "t": "進捗",
+            "r": "しんちょく",
+            "v": "v_n2_shinchoku"
+          },
+          {
+            "t": "を"
+          },
+          {
+            "t": "共有",
+            "r": "きょうゆう",
+            "v": "v_n2_kyouyuu"
+          },
+          {
+            "t": "する"
+          },
+          {
+            "t": "体制",
+            "r": "たいせい",
+            "v": "v_n2_taisei"
+          },
+          {
+            "t": "を整えた。"
+          }
+        ]
+      },
+      {
+        "en": "Wasteful costs were cut and swift client support became possible.",
+        "tokens": [
+          {
+            "t": "無駄なコストの"
+          },
+          {
+            "t": "削減",
+            "r": "さくげん",
+            "v": "v_n2_kankyousakugen"
+          },
+          {
+            "t": "に成功し、"
+          },
+          {
+            "t": "迅速",
+            "r": "じんそく",
+            "v": "v_n2_jinsoku"
+          },
+          {
+            "t": "な"
+          },
+          {
+            "t": "対応",
+            "r": "たいおう",
+            "v": "v_n2_taiou"
+          },
+          {
+            "t": "が可能になった。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_n2_2",
+    "level": "N2",
+    "series": "N2 Business & Society",
+    "ep": "Ep 2",
+    "module": "core",
+    "titleJp": "取引先との緊急調整",
+    "titleEn": "Urgent Client Schedule Coordination",
+    "cultureNote": "Watch confusable N2 kanji: 保証 (warranty) vs. 補償 (compensation) vs. 保障 (security).",
+    "sentences": [
+      {
+        "en": "Ahead of tomorrow's meeting, we had to coordinate the delivery schedule with our client.",
+        "tokens": [
+          {
+            "t": "明日の"
+          },
+          {
+            "t": "打ち合わせ",
+            "r": "うちあわせ",
+            "v": "v_n2_uchiawase"
+          },
+          {
+            "t": "に向けて、"
+          },
+          {
+            "t": "取引先",
+            "r": "とりひきさき",
+            "v": "v_n2_torihikisaki"
+          },
+          {
+            "t": "と日程を"
+          },
+          {
+            "t": "調整",
+            "r": "ちょうせい",
+            "v": "v_n2_chousei"
+          },
+          {
+            "t": "せざるを得ない",
+            "g": "g_n2_zaru_wo_enai"
+          },
+          {
+            "t": "状況になった。"
+          }
+        ]
+      },
+      {
+        "en": "A small oversight could well affect product warranty and mutual trust.",
+        "tokens": [
+          {
+            "t": "わずかな確認漏れでも、"
+          },
+          {
+            "t": "保証",
+            "r": "ほしょう",
+            "v": "v_n2_hoshou"
+          },
+          {
+            "t": "や信頼に大きな"
+          },
+          {
+            "t": "影響",
+            "r": "えいきょう",
+            "v": "v_n2_eikyou"
+          },
+          {
+            "t": "を与え"
+          },
+          {
+            "t": "かねない",
+            "g": "g_n2_kanenai"
+          },
+          {
+            "t": "。"
+          }
+        ]
+      },
+      {
+        "en": "We explained politely that an immediate shift was difficult, and promised to contact them as soon as verified.",
+        "tokens": [
+          {
+            "t": "即時変更には対応し"
+          },
+          {
+            "t": "かねる",
+            "g": "g_n2_kaneru"
+          },
+          {
+            "t": "旨を伝え、確認が終わり"
+          },
+          {
+            "t": "次第",
+            "g": "g_n2_shidai"
+          },
+          {
+            "t": "連絡すると約束した。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_n2_3",
+    "level": "N2",
+    "series": "N2 Business & Society",
+    "ep": "Ep 3",
+    "module": "core",
+    "titleJp": "変わる働き方と価値観",
+    "titleEn": "Shifting Work Styles & Values",
+    "cultureNote": "JLPT N2 passages often contrast generational values (価値観) and work trends (傾向).",
+    "sentences": [
+      {
+        "en": "Along with digital tools, flexible work styles are trending upward.",
+        "tokens": [
+          {
+            "t": "デジタル技術の普及"
+          },
+          {
+            "t": "とともに",
+            "g": "g_n2_to_tomo_ni"
+          },
+          {
+            "t": "、柔軟な働き方が広がる"
+          },
+          {
+            "t": "傾向",
+            "r": "けいこう",
+            "v": "v_n2_keikou"
+          },
+          {
+            "t": "にある。"
+          }
+        ]
+      },
+      {
+        "en": "Values differ by generation, so companies run training tailored to individual goals.",
+        "tokens": [
+          {
+            "t": "世代によって"
+          },
+          {
+            "t": "価値観",
+            "r": "かちかん",
+            "v": "v_n2_kachi"
+          },
+          {
+            "t": "は異なるため、希望"
+          },
+          {
+            "t": "に応じて",
+            "g": "g_n2_ni_oujite"
+          },
+          {
+            "t": "研修を"
+          },
+          {
+            "t": "実施",
+            "r": "じっし",
+            "v": "v_n2_jisshi"
+          },
+          {
+            "t": "している。"
+          }
+        ]
+      },
+      {
+        "en": "Despite labor shortages, cultivating skilled talent unlocks overseas expansion and future potential.",
+        "tokens": [
+          {
+            "t": "人手不足"
+          },
+          {
+            "t": "にもかかわらず",
+            "g": "g_n2_ni_mo_kakawarazu"
+          },
+          {
+            "t": "、優秀な"
+          },
+          {
+            "t": "人材",
+            "r": "じんざい",
+            "v": "v_n2_jinzai"
+          },
+          {
+            "t": "育成が海外市場の"
+          },
+          {
+            "t": "拡大",
+            "r": "かくだい",
+            "v": "v_n2_kakudai"
+          },
+          {
+            "t": "と"
+          },
+          {
+            "t": "可能性",
+            "r": "かのうせい",
+            "v": "v_n2_kanousei"
+          },
+          {
+            "t": "につながる。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_n2_4",
+    "level": "N2",
+    "series": "N2 Business & Society",
+    "ep": "Ep 4",
+    "module": "core",
+    "titleJp": "持続可能な街づくり",
+    "titleEn": "Sustainable Urban Design",
+    "cultureNote": "Sustainability (持続可能性 / SDGs) is a top recurring topic on JLPT N2 & EJU.",
+    "sentences": [
+      {
+        "en": "Based on a large-scale survey, sustainable energy is drawing global attention.",
+        "tokens": [
+          {
+            "t": "大きな"
+          },
+          {
+            "t": "規模",
+            "r": "きぼ",
+            "v": "v_n2_kibou"
+          },
+          {
+            "t": "の調査"
+          },
+          {
+            "t": "をもとに",
+            "g": "g_n2_wo_moto_ni"
+          },
+          {
+            "t": "、"
+          },
+          {
+            "t": "持続",
+            "r": "じぞく",
+            "v": "v_n2_jizoku"
+          },
+          {
+            "t": "可能なエネルギーが"
+          },
+          {
+            "t": "注目",
+            "r": "ちゅうもく",
+            "v": "v_n2_chuumoku"
+          },
+          {
+            "t": "を集めている。"
+          }
+        ]
+      },
+      {
+        "en": "We cannot afford to ignore the long-term impact on future generations.",
+        "tokens": [
+          {
+            "t": "次世代への"
+          },
+          {
+            "t": "影響",
+            "r": "えいきょう",
+            "v": "v_n2_eikyou"
+          },
+          {
+            "t": "を無視する"
+          },
+          {
+            "t": "わけにはいかない",
+            "g": "g_n2_wake_niwa_ikanai"
+          },
+          {
+            "t": "。"
+          }
+        ]
+      },
+      {
+        "en": "Unless citizens and companies act together, real transformation won't happen.",
+        "tokens": [
+          {
+            "t": "市民と企業が協力して行動し"
+          },
+          {
+            "t": "ないことには",
+            "g": "g_n2_koto_ni_wa"
+          },
+          {
+            "t": "、真の変化は生まれない。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_n1_1",
+    "level": "N1",
+    "series": "N1 Editorials & Nuance",
+    "ep": "Essay 1",
+    "module": "core",
+    "titleJp": "情報社会と本質を見極める力",
+    "titleEn": "Discerning Essence in the Information Age",
+    "cultureNote": "JLPT N1 & EJU editorials expect you to locate the author's thesis behind concessive framing.",
+    "sentences": [
+      {
+        "en": "With AI substituting for routine tasks, it is no exaggeration to say discerning essence is indispensable.",
+        "tokens": [
+          {
+            "t": "AIが作業を"
+          },
+          {
+            "t": "代替",
+            "r": "だいたい",
+            "v": "v_n1_daitai"
+          },
+          {
+            "t": "する時代、情報の"
+          },
+          {
+            "t": "本質",
+            "r": "ほんしつ",
+            "v": "v_n1_honshitsu"
+          },
+          {
+            "t": "を"
+          },
+          {
+            "t": "見極める",
+            "r": "みきわめる",
+            "v": "v_n1_mikiwameru"
+          },
+          {
+            "t": "力は"
+          },
+          {
+            "t": "不可欠",
+            "r": "ふかけつ",
+            "v": "v_n1_fukaketsu"
+          },
+          {
+            "t": "だ"
+          },
+          {
+            "t": "と言っても過言ではない",
+            "g": "g_n1_to_itte_mo_kagon"
+          },
+          {
+            "t": "。"
+          }
+        ]
+      },
+      {
+        "en": "Taking a bird's-eye view without fixed stereotypes reveals contradictions and context.",
+        "tokens": [
+          {
+            "t": "固定観念",
+            "r": "こていかんねん",
+            "v": "v_n1_kannen_kotei"
+          },
+          {
+            "t": "を捨てて全体を"
+          },
+          {
+            "t": "俯瞰",
+            "r": "ふかん",
+            "v": "v_n1_fukan"
+          },
+          {
+            "t": "すれば、記事の"
+          },
+          {
+            "t": "矛盾",
+            "r": "むじゅん",
+            "v": "v_n1_mujun"
+          },
+          {
+            "t": "や"
+          },
+          {
+            "t": "背景",
+            "r": "はいけい",
+            "v": "v_n1_haikei"
+          },
+          {
+            "t": "が見えてくる。"
+          }
+        ]
+      },
+      {
+        "en": "Spreading unverified claims is utterly dangerous; thorough fact-checking is urgent.",
+        "tokens": [
+          {
+            "t": "裏付けのない拡散は危険"
+          },
+          {
+            "t": "極まりない",
+            "g": "g_n1_kiwamarinai"
+          },
+          {
+            "t": "行為であり、事実確認の"
+          },
+          {
+            "t": "徹底",
+            "r": "てってい",
+            "v": "v_n1_tettei"
+          },
+          {
+            "t": "が"
+          },
+          {
+            "t": "急務",
+            "r": "きゅうむ",
+            "v": "v_n1_kyuumu"
+          },
+          {
+            "t": "だ。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_n1_2",
+    "level": "N1",
+    "series": "N1 Editorials & Nuance",
+    "ep": "Essay 2",
+    "module": "core",
+    "titleJp": "多様性と合意形成のジレンマ",
+    "titleEn": "Diversity and the Dilemma of Consensus",
+    "cultureNote": "Watch N1 verb homophones: 図る (plan) vs 測る (measure length) vs 量る (weigh) vs 計る (time).",
+    "sentences": [
+      {
+        "en": "We face a dilemma where diversity enriches ideas yet complicates swift consensus.",
+        "tokens": [
+          {
+            "t": "組織の"
+          },
+          {
+            "t": "多様性",
+            "r": "たようせい",
+            "v": "v_n1_tayousei"
+          },
+          {
+            "t": "が発想を生む一方、"
+          },
+          {
+            "t": "合意",
+            "r": "ごうい",
+            "v": "v_n1_goui"
+          },
+          {
+            "t": "形成が難しくなる"
+          },
+          {
+            "t": "ジレンマ",
+            "v": "v_n1_jiremma"
+          },
+          {
+            "t": "に"
+          },
+          {
+            "t": "直面",
+            "r": "ちょくめん",
+            "v": "v_n1_chokumen"
+          },
+          {
+            "t": "している。"
+          }
+        ]
+      },
+      {
+        "en": "Views are divided even among experts, forcing organizations to rethink conventional concepts.",
+        "tokens": [
+          {
+            "t": "専門家でも"
+          },
+          {
+            "t": "見解",
+            "r": "けんかい",
+            "v": "v_n1_kenkai"
+          },
+          {
+            "t": "が分かれ、"
+          },
+          {
+            "t": "従来",
+            "r": "じゅうらい",
+            "v": "v_n1_juurai"
+          },
+          {
+            "t": "の"
+          },
+          {
+            "t": "概念",
+            "r": "がいねん",
+            "v": "v_n1_kannen"
+          },
+          {
+            "t": "の見直しを"
+          },
+          {
+            "t": "余儀なくされている",
+            "g": "g_n1_yoginaku"
+          },
+          {
+            "t": "。"
+          }
+        ]
+      },
+      {
+        "en": "Rather than easy compromise, sincere dialogue grounded in reality leads to lasting resolution.",
+        "tokens": [
+          {
+            "t": "安易な"
+          },
+          {
+            "t": "妥協",
+            "r": "だきょう",
+            "v": "v_n1_dakyoo"
+          },
+          {
+            "t": "ではなく、実態"
+          },
+          {
+            "t": "に即した",
+            "g": "g_n1_ni_sokushite"
+          },
+          {
+            "t": "誠実",
+            "r": "せいじつ",
+            "v": "v_n1_seijitsu"
+          },
+          {
+            "t": "な対話が解決に"
+          },
+          {
+            "t": "至る",
+            "g": "g_n1_ni_itaru"
+          },
+          {
+            "t": "道を示す。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_n1_3",
+    "level": "N1",
+    "series": "N1 Editorials & Nuance",
+    "ep": "Essay 3",
+    "module": "core",
+    "titleJp": "格差是正と新たな戦略策定",
+    "titleEn": "Rectifying Disparities & Strategy Formulation",
+    "cultureNote": "Formal policy notices frequently use 策定 (formulate), 是正 (rectify), and 〜をもって.",
+    "sentences": [
+      {
+        "en": "Regional disparities are striking, coupled with demographic shifts requiring rectification.",
+        "tokens": [
+          {
+            "t": "地域の"
+          },
+          {
+            "t": "格差",
+            "r": "かくさ",
+            "v": "v_n1_kakusa"
+          },
+          {
+            "t": "は"
+          },
+          {
+            "t": "顕著",
+            "r": "けんちょ",
+            "v": "v_n1_sokkoku"
+          },
+          {
+            "t": "であり、人口減少"
+          },
+          {
+            "t": "と相まって",
+            "g": "g_n1_to_ai_matte"
+          },
+          {
+            "t": "抜本的な"
+          },
+          {
+            "t": "是正",
+            "r": "ぜせい",
+            "v": "v_n1_zesei"
+          },
+          {
+            "t": "が求められる。"
+          }
+        ]
+      },
+      {
+        "en": "To strive for revitalization, local governments formulated long-term strategies on the premise of sustainability.",
+        "tokens": [
+          {
+            "t": "活性化を"
+          },
+          {
+            "t": "図る",
+            "r": "はかる",
+            "v": "v_n1_hakarareru"
+          },
+          {
+            "t": "べく",
+            "g": "g_n1_beku"
+          },
+          {
+            "t": "、持続性を"
+          },
+          {
+            "t": "前提",
+            "r": "ぜんてい",
+            "v": "v_n1_zentei"
+          },
+          {
+            "t": "とした戦略を"
+          },
+          {
+            "t": "策定",
+            "r": "さくてい",
+            "v": "v_n1_sakutei"
+          },
+          {
+            "t": "した。"
+          }
+        ]
+      },
+      {
+        "en": "Whatever the region, growing strengths unique to each locality suggests a bright future.",
+        "tokens": [
+          {
+            "t": "どの地域"
+          },
+          {
+            "t": "であれ",
+            "g": "g_n1_de_are"
+          },
+          {
+            "t": "、その土地"
+          },
+          {
+            "t": "ならでは",
+            "g": "g_n1_naradewa"
+          },
+          {
+            "t": "の魅力が未来を"
+          },
+          {
+            "t": "示唆",
+            "r": "しさ",
+            "v": "v_n1_shisa"
+          },
+          {
+            "t": "している。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_n1_4",
+    "level": "N1",
+    "series": "N1 Editorials & Nuance",
+    "ep": "Essay 4",
+    "module": "core",
+    "titleJp": "婉曲表現と試行錯誤の美学",
+    "titleEn": "Indirect Phrasing & the Art of Trial and Error",
+    "cultureNote": "Mastering indirectness (婉曲) and flexible adaptation (臨機応変) marks true native-level fluency.",
+    "sentences": [
+      {
+        "en": "In Japanese dialogue, indirect phrasing carries deep consideration for the listener.",
+        "tokens": [
+          {
+            "t": "日本語の対話では、"
+          },
+          {
+            "t": "婉曲",
+            "r": "えんきょく",
+            "v": "v_n1_enkyoku"
+          },
+          {
+            "t": "な言い回しに相手への配慮が込められている。"
+          }
+        ]
+      },
+      {
+        "en": "Understanding the circumstances behind unspoken cues is easy to imagine once you live in Japan.",
+        "tokens": [
+          {
+            "t": "言葉の裏にある"
+          },
+          {
+            "t": "経緯",
+            "r": "けいい",
+            "v": "v_n1_keii"
+          },
+          {
+            "t": "を読む難しさは想像"
+          },
+          {
+            "t": "に難くない",
+            "g": "g_n1_ni_katakunai"
+          },
+          {
+            "t": "。"
+          }
+        ]
+      },
+      {
+        "en": "Through trial and error, adapting flexibly brings an endless joy of mastery.",
+        "tokens": [
+          {
+            "t": "試行錯誤",
+            "r": "しこうさくご",
+            "v": "v_n1_shikou"
+          },
+          {
+            "t": "を重ね、"
+          },
+          {
+            "t": "臨機応変",
+            "r": "りんきおうへん",
+            "v": "v_n1_rinkiouhen"
+          },
+          {
+            "t": "に言葉を使える喜びは尽きず学び続け"
+          },
+          {
+            "t": "てやまない",
+            "g": "g_n1_te_yamanai"
+          },
+          {
+            "t": "。"
+          }
+        ]
+      }
+    ]
   }
 ];

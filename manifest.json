@@ -1,13 +1,13 @@
 {
-  "name": "KotobaMichi v3 — Japanese Reader, Dojo & Live Voice Tutor",
+  "name": "KotobaMichi v4 — Ultimate Japanese Fluency & All-Exam Master",
   "short_name": "KotobaMichi",
-  "description": "Advanced mobile-first Japanese learning app (Zero to JLPT N3 + SSW) with Smart Furigana stories, Shadowing Studio, Kanji Radicals, Grammar Dojo, Timed SRS, Mock Exams, and Real-Time Voice Tutor.",
+  "description": "Zero to Native Fluency & All-Exam Japanese Studio: 2,136 Jōyō Kanji + Stroke Drawing, JLPT N5–N1, BJT, EJU, Kanken, JFT-Basic, Keigo, Pitch Accent, FSRS & Real-Time Voice Tutor.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0e101c",
-  "theme_color": "#18183a",
+  "orientation": "any",
+  "background_color": "#0d0f1a",
+  "theme_color": "#141638",
   "categories": [
     "education",
     "books",
@@ -30,52 +30,6 @@
       "src": "./icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Today's Plan",
-      "short_name": "Home",
-      "url": "./index.html#home",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Read & Shadow",
-      "short_name": "Read",
-      "url": "./index.html#read",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Live Voice Tutor",
-      "short_name": "Talk",
-      "url": "./index.html#talk",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "SRS & Practice",
-      "short_name": "Practice",
-      "url": "./index.html#practice",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
   ]
 }

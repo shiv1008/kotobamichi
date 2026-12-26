@@ -1,0 +1,15 @@
+{
+  "version": "4.0.0",
+  "codename": "Ultimate Fluency & All-Exam Master",
+  "buildDate": "2026-12-26",
+  "apkUrl": "https://github.com/shiv1008/kotobamichi/actions/workflows/build-apk.yml",
+  "releasesUrl": "https://github.com/shiv1008/kotobamichi/releases",
+  "releaseNotes": [
+    "Complete 2,136 Jōyō Kanji Atlas with 1-Click Offline Sync (IndexedDB via kanjiapi.dev) + KanjiVG Animated Stroke Order & Interactive Drawing Canvas",
+    "Full Foundations → JLPT N1 Reader (24 serialized episodes) + Paste-to-Read Immersion Studio + Reading Speed (CPM) Timer",
+    "Fluency Dojo: 120 N5–N1 Grammar Patterns, Keigo Business Lab, Tokyo Pitch Accent Trainer, Spoken Contractions, Onomatopoeia, Yojijukugo & EJU Essay Studio",
+    "Universal Exam Hub: JLPT N5–N1 (with ★ Star-Ordering, Dual-Passage Dokkai & Single-Play Listening + 180-pt/CEFR report), BJT (0–800 J5–J1+), EJU, Kanken & JFT-Basic",
+    "FSRS Adaptive Spaced Repetition + Optional Guided Mastery Lock Toggle + Responsive Laptop Widescreen Studio & Keyboard Shortcuts",
+    "Built-in App Update Checker with safe 1-click update that preserves all study progress and synced kanji"
+  ]
+}
